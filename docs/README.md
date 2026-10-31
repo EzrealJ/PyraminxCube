@@ -68,5 +68,22 @@ builder.Services.AddRbacAspNetCore();
 |---|---|
 | [TECH_STACK.md](./TECH_STACK.md) | 技术选型总纲（含后续积木块规划：消息队列、对象存储、定时任务、搜索等） |
 | [RBAC/](./RBAC/) | RBAC 积木块：快速入门、设计大纲、数据库设计、术语表等 8 篇 |
+| [workflow/deliverables.md](./workflow/deliverables.md) | 任务交付物流水线：spec/changes/plan 规则与模板（**动代码前必读**） |
+| [work/](./work/) | 任务工作区：按 `YYYYMMDD-<任务目标>/` 归档 changes/plan 台账 |
 
-> 各积木块文档陆续补充中；新积木块落地时请在本目录挂上链接。
+## 五、登记册：文档基准与回流
+
+> 口径：**积木块现状 = 该块文档 + 基准 commit 之后的未回流 changes**（changes 台账在 [work/](./work/)）。
+
+| 积木块 | 文档 | 文档基准 |
+|---|---|---|
+| Models.Abstractions | 待补 | 未建档 |
+| Repositories（.DbContext / .EFCore） | 待补 | 未建档 |
+| Extensions.Core | 待补 | 未建档 |
+| Utils | 待补 | 未建档 |
+| Cache（.Abstractions / .Redis） | 待补 | 未建档 |
+| **RBAC** | [RBAC/](./RBAC/)（8 篇） | `dd11f6a`（2026-10-31） |
+
+任务完结时（流程见 [workflow/deliverables.md](./workflow/deliverables.md) §完结回流）：若 changes 含形态类变更（新增能力 / 接口形态变化），更新对应块文档并**刷新基准 commit**；未回流的 changes 行即为该块的"文档欠账"。
+
+> 各积木块文档陆续补充中；新积木块落地时在本登记册建档（挂链接 + 记基准）。
