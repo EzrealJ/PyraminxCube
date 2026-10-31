@@ -43,6 +43,7 @@ public class ExceptionHandlingMiddleware
             ArgumentException argEx => (HttpStatusCode.BadRequest, "INVALID_ARGUMENT", argEx.Message),
             InvalidOperationException opEx => (HttpStatusCode.BadRequest, "INVALID_OPERATION", opEx.Message),
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "UNAUTHORIZED", "未授权访问"),
+            ForbiddenException forbidEx => (HttpStatusCode.Forbidden, "FORBIDDEN", forbidEx.Message),
             KeyNotFoundException => (HttpStatusCode.NotFound, "NOT_FOUND", "资源不存在"),
             OperationCanceledException => (HttpStatusCode.BadRequest, "CANCELLED", "操作已取消"),
             _ => (HttpStatusCode.InternalServerError, "INTERNAL_ERROR", "服务器内部错误")

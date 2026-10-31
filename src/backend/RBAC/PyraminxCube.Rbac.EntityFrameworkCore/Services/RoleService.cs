@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PyraminxCube.Rbac.Core.Abstractions;
 using PyraminxCube.Rbac.Core.Models.Dto;
 using PyraminxCube.Rbac.Core.Services;
 using PyraminxCube.Rbac.EntityFrameworkCore.Entities;
@@ -12,10 +13,12 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
     public class RoleService : IRoleService
     {
         private readonly RbacDbContext _dbContext;
+        private readonly IPermissionCache _permissionCache;
 
-        public RoleService(RbacDbContext dbContext)
+        public RoleService(RbacDbContext dbContext, IPermissionCache permissionCache)
         {
             _dbContext = dbContext;
+            _permissionCache = permissionCache;
         }
 
         #region R-001 角色列表
@@ -270,22 +273,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 throw new InvalidOperationException($"角色不存在 (ID: {request.RoleId})");
             }
 
-            // 获取现有的API权限关联
-            var existingApiPermissions = await _dbContext.RoleApiPermissions
-                .Where(rap => rap.RoleId == request.RoleId && rap.TenantId == tenantId)
-                .ToListAsync(cancellationToken);
+            // 计算目标权限全集：请求直传的权限ID（校验存在性）+ 分组展开的权限ID
+            var targetApiPermissionIds = new HashSet<long>();
 
-            // 软删除所有旧API权限
-            foreach (var rap in existingApiPermissions)
-            {
-                rap.IsDeleted = true;
-                rap.ModifyTime = DateTimeOffset.UtcNow;
-            }
-
-            // 存储已添加的 API 权限 ID，用于避免重复
-            var addedApiPermissionIds = new HashSet<long>();
-
-            // 添加新的API权限
             if (request.ApiPermissionIds.Count > 0)
             {
                 // 验证所有API权限ID存在
@@ -296,49 +286,82 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
 
                 foreach (var apiPermissionId in validApiPermissionIds)
                 {
-                    var roleApiPermission = new RbacRoleApiPermission
-                    {
-                        TenantId = tenantId,
-                        RoleId = request.RoleId,
-                        ApiPermissionId = apiPermissionId,
-                        CreateTime = DateTimeOffset.UtcNow,
-                        ModifyTime = DateTimeOffset.UtcNow
-                    };
-                    _dbContext.RoleApiPermissions.Add(roleApiPermission);
-                    addedApiPermissionIds.Add(apiPermissionId);
+                    targetApiPermissionIds.Add(apiPermissionId);
                 }
             }
 
-            // 处理API分组权限 - 展开分组下的所有 API 权限
             if (request.ApiGroupIds.Count > 0)
             {
-                // 获取分组下所有 API 权限 ID
+                // 获取分组下所有 API 权限 ID（展开分组）
                 var apiPermissionIdsInGroups = await _dbContext.ApiGroupMappings
                     .Where(agm => request.ApiGroupIds.Contains(agm.ApiGroupId))
                     .Select(agm => agm.ApiPermissionId)
                     .Distinct()
                     .ToListAsync(cancellationToken);
 
-                // 添加这些 API 权限（排除已添加的）
                 foreach (var apiPermissionId in apiPermissionIdsInGroups)
                 {
-                    if (!addedApiPermissionIds.Contains(apiPermissionId))
+                    targetApiPermissionIds.Add(apiPermissionId);
+                }
+            }
+
+            // 当前的活跃关联（全局查询过滤器已排除软删除行）
+            var existingApiPermissions = await _dbContext.RoleApiPermissions
+                .Where(rap => rap.RoleId == request.RoleId && rap.TenantId == tenantId)
+                .ToListAsync(cancellationToken);
+
+            // 全量替换语义：不再属于目标集合的关联做软删除
+            foreach (var rap in existingApiPermissions
+                .Where(rap => !targetApiPermissionIds.Contains(rap.ApiPermissionId)))
+            {
+                rap.IsDeleted = true;
+                rap.ModifyTime = DateTimeOffset.UtcNow;
+            }
+
+            // 需要补齐的 = 目标集合 - 当前活跃集合
+            var missingApiPermissionIds = targetApiPermissionIds
+                .Except(existingApiPermissions.Select(rap => rap.ApiPermissionId))
+                .ToHashSet();
+
+            if (missingApiPermissionIds.Count > 0)
+            {
+                // 唯一索引 (TenantId, RoleId, ApiPermissionId) 不区分软删除状态，
+                // 同键的历史软删行不能通过重新 INSERT 恢复（同批保存会触发 UNIQUE 冲突），改为复活（IsDeleted=false）
+                var revivableCandidates = await _dbContext.RoleApiPermissions
+                    .IgnoreQueryFilters()
+                    .Where(rap => rap.RoleId == request.RoleId
+                        && rap.TenantId == tenantId
+                        && rap.IsDeleted
+                        && missingApiPermissionIds.Contains(rap.ApiPermissionId))
+                    .ToListAsync(cancellationToken);
+
+                foreach (var rap in revivableCandidates
+                    .GroupBy(rap => rap.ApiPermissionId)
+                    .Select(group => group.First()))
+                {
+                    rap.IsDeleted = false;
+                    rap.ModifyTime = DateTimeOffset.UtcNow;
+                    missingApiPermissionIds.Remove(rap.ApiPermissionId);
+                }
+
+                // 从未分配过的权限才插入新行
+                foreach (var apiPermissionId in missingApiPermissionIds)
+                {
+                    _dbContext.RoleApiPermissions.Add(new RbacRoleApiPermission
                     {
-                        var roleApiPermission = new RbacRoleApiPermission
-                        {
-                            TenantId = tenantId,
-                            RoleId = request.RoleId,
-                            ApiPermissionId = apiPermissionId,
-                            CreateTime = DateTimeOffset.UtcNow,
-                            ModifyTime = DateTimeOffset.UtcNow
-                        };
-                        _dbContext.RoleApiPermissions.Add(roleApiPermission);
-                        addedApiPermissionIds.Add(apiPermissionId);
-                    }
+                        TenantId = tenantId,
+                        RoleId = request.RoleId,
+                        ApiPermissionId = apiPermissionId,
+                        CreateTime = DateTimeOffset.UtcNow,
+                        ModifyTime = DateTimeOffset.UtcNow
+                    });
                 }
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 权限变更已落库，立即失效该租户的全部用户权限缓存
+            await _permissionCache.RemoveByTenantAsync(tenantId, cancellationToken);
         }
 
         public async Task<RoleApiPermissionInfo> GetApiPermissionsAsync(
@@ -415,6 +438,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 权限变更已落库，立即失效该租户的全部用户权限缓存
+            await _permissionCache.RemoveByTenantAsync(tenantId, cancellationToken);
         }
 
         public async Task<List<long>> GetFeaturePermissionIdsAsync(
@@ -517,6 +543,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 权限变更已落库，立即失效该租户的全部用户权限缓存
+            await _permissionCache.RemoveByTenantAsync(tenantId, cancellationToken);
         }
 
         public async Task<List<RoleDataScopeInfo>> GetDataScopesAsync(

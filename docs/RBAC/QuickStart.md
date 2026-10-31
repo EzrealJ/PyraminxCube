@@ -102,6 +102,92 @@ public async Task<IActionResult> GetOrders()
 
 ---
 
+## 默认种子账号
+
+开发环境启动 WebApp 时，框架自动建库（`EnsureCreated`）并注入幂等种子数据（内置角色、API 权限目录、默认账号）；生产环境默认不注入，需要引导初始数据时显式配置 `Rbac:EnableSeeding=true`。
+
+| 账号 | 密码 | 说明 |
+|------|------|------|
+| `admin` | `Admin@123456` | 默认超级管理员（`IsSuperAdmin = true`，租户 1），跳过所有权限校验 |
+
+种子数据同时创建两个内置角色：
+
+| 角色编码 | 角色名 | 分配的 API 权限 |
+|---------|--------|----------------|
+| `super_admin` | 超级管理员 | API 权限目录的全部权限 |
+| `user` | 普通用户 | 仅只读权限：`rbac:users:get-permissions`、`rbac:roles:get-all` |
+
+> 种子数据按业务键幂等（存在即跳过），可安全重复执行。生产环境请务必修改默认密码。
+
+---
+
+## 登录获取 Token
+
+```bash
+# 登录（匿名端点，可通过 X-Tenant-Id 请求头选择租户，默认租户 1）
+curl -X POST http://localhost:5022/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{ "username": "admin", "password": "Admin@123456" }'
+```
+
+登录成功返回统一响应格式的令牌对：
+
+```json
+{
+  "success": true,
+  "message": "登录成功",
+  "data": {
+    "accessToken": "<JWT>",
+    "refreshToken": "<JWT>",
+    "expiresInSeconds": 7200,
+    "userId": 1,
+    "username": "admin",
+    "nickname": "系统管理员",
+    "isSuperAdmin": true,
+    "roleIds": [1]
+  }
+}
+```
+
+携带 Bearer 令牌调用受保护接口：
+
+```bash
+curl http://localhost:5022/api/auth/me \
+  -H "Authorization: Bearer <accessToken>"
+```
+
+- 访问令牌默认 120 分钟、刷新令牌默认 7 天，由 `Authentication:Jwt` 配置节控制。
+- 刷新令牌不能当访问令牌使用；续期调用 `POST /api/auth/refresh`，用户被禁用/删除后立即无法续期。
+
+---
+
+## 权限即时生效
+
+角色/用户的权限变更落库后，框架**自动失效**受影响的权限缓存，下一次请求即按新权限判定，无需等待缓存过期或重启：
+
+- 用户分配/收回角色、禁用/启用、删除时，立即失效该用户的权限缓存；
+- 角色的 API 权限变更时，立即失效该租户全部用户的权限缓存；
+- 缓存按「租户 + 代数 + 用户」键控，按租户失效时将代数 +1，旧代数下的缓存键即刻作废（防回填竞态）。
+
+也可手动刷新当前租户的权限缓存（需要 `rbac:permission-cache:refresh` 权限）：
+
+```bash
+curl -X POST http://localhost:5022/api/PermissionCache/refresh \
+  -H "Authorization: Bearer <accessToken>"
+```
+
+---
+
+## 运行测试
+
+集成测试位于 `src/backend/Applications/PyraminxCube.Applications.WebApp.Tests`（xUnit + `WebApplicationFactory` + 内存 SQLite，覆盖认证、授权、权限缓存即时失效、租户隔离等）：
+
+```bash
+dotnet test src/backend/PyraminxCube.sln
+```
+
+---
+
 ## 核心概念速览
 
 ### 1. 三层权限体系
@@ -233,3 +319,4 @@ A: 设置用户 `IsSuperAdmin = true`，自动跳过所有权限校验。
 | 日期 | 内容 |
 |------|------|
 | 2026-04-25 | 初始版本 |
+| 2026-10-31 | 新增：默认种子账号、登录获取 Token、权限即时生效、运行测试 |

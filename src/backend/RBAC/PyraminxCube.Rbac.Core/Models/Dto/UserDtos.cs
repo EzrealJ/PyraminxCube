@@ -233,6 +233,37 @@ namespace PyraminxCube.Rbac.Core.Models.Dto
     }
 
     /// <summary>
+    /// 认证结果（登录成功后返回的用户身份信息）
+    /// </summary>
+    public class AuthenticateResult
+    {
+        /// <summary>
+        /// 用户ID
+        /// </summary>
+        public long UserId { get; set; }
+
+        /// <summary>
+        /// 用户名
+        /// </summary>
+        public string Username { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 昵称
+        /// </summary>
+        public string? Nickname { get; set; }
+
+        /// <summary>
+        /// 是否为超级管理员
+        /// </summary>
+        public bool IsSuperAdmin { get; set; }
+
+        /// <summary>
+        /// 已分配的角色ID列表
+        /// </summary>
+        public List<long> RoleIds { get; set; } = [];
+    }
+
+    /// <summary>
     /// 分页结果
     /// </summary>
     /// <typeparam name="T">数据类型</typeparam>

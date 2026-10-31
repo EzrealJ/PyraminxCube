@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models;
 using PyraminxCube.Rbac.Core.Models.Dto;
 using PyraminxCube.Rbac.Core.Services;
@@ -22,6 +23,7 @@ public class UsersController : BaseController
     /// 获取用户列表
     /// </summary>
     [HttpGet]
+    [ApiPermission("rbac:users:list")]
     public async Task<ActionResult> GetList(
         [FromQuery] string? username,
         [FromQuery] string? email,
@@ -49,6 +51,7 @@ public class UsersController : BaseController
     /// 创建用户
     /// </summary>
     [HttpPost]
+    [ApiPermission("rbac:users:create")]
     public async Task<ActionResult> Create([FromBody] CreateUserRequest request)
     {
         var userId = await _userService.CreateAsync(CurrentTenantId, request);
@@ -59,6 +62,7 @@ public class UsersController : BaseController
     /// 更新用户
     /// </summary>
     [HttpPut("{id}")]
+    [ApiPermission("rbac:users:update")]
     public async Task<ActionResult> Update(long id, [FromBody] UpdateUserRequest request)
     {
         if (id != request.Id)
@@ -74,6 +78,7 @@ public class UsersController : BaseController
     /// 删除用户
     /// </summary>
     [HttpDelete("{id}")]
+    [ApiPermission("rbac:users:delete")]
     public async Task<ActionResult> Delete(long id)
     {
         await _userService.DeleteAsync(CurrentTenantId, id);
@@ -84,6 +89,7 @@ public class UsersController : BaseController
     /// 启用/禁用用户
     /// </summary>
     [HttpPatch("{id}/status")]
+    [ApiPermission("rbac:users:toggle-status")]
     public async Task<ActionResult> ToggleStatus(long id)
     {
         var isEnabled = await _userService.ToggleStatusAsync(CurrentTenantId, id);
@@ -94,6 +100,7 @@ public class UsersController : BaseController
     /// 重置密码
     /// </summary>
     [HttpPatch("{id}/password/reset")]
+    [ApiPermission("rbac:users:reset-password")]
     public async Task<ActionResult> ResetPassword(long id, [FromBody] ResetPasswordRequest request)
     {
         if (id != request.UserId)
@@ -109,6 +116,7 @@ public class UsersController : BaseController
     /// 分配角色
     /// </summary>
     [HttpPut("{id}/roles")]
+    [ApiPermission("rbac:users:assign-roles")]
     public async Task<ActionResult> AssignRoles(long id, [FromBody] AssignRolesRequest request)
     {
         if (id != request.UserId)
@@ -124,6 +132,7 @@ public class UsersController : BaseController
     /// 获取用户的角色ID列表
     /// </summary>
     [HttpGet("{id}/roles")]
+    [ApiPermission("rbac:users:get-roles")]
     public async Task<ActionResult> GetUserRoles(long id)
     {
         var roleIds = await _userService.GetUserRoleIdsAsync(CurrentTenantId, id);
@@ -134,6 +143,7 @@ public class UsersController : BaseController
     /// 获取用户权限
     /// </summary>
     [HttpGet("{id}/permissions")]
+    [ApiPermission("rbac:users:get-permissions")]
     public async Task<ActionResult> GetUserPermissions(long id)
     {
         var permissions = await _userService.GetUserPermissionsAsync(CurrentTenantId, id);
@@ -144,6 +154,7 @@ public class UsersController : BaseController
     /// 获取用户功能权限树
     /// </summary>
     [HttpGet("{id}/permissions/features")]
+    [ApiPermission("rbac:users:get-feature-tree")]
     public async Task<ActionResult> GetUserFeatureTree(long id)
     {
         var features = await _userService.GetUserFeatureTreeAsync(CurrentTenantId, id);

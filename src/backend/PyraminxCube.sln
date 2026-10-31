@@ -44,6 +44,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Rbac.EntityFra
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Rbac.AspNetCore", "RBAC\PyraminxCube.Rbac.AspNetCore\PyraminxCube.Rbac.AspNetCore.csproj", "{9A0B908E-D0FE-4ECE-BB55-E1A7E0FFE884}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Applications.WebApp.Tests", "Applications\PyraminxCube.Applications.WebApp.Tests\PyraminxCube.Applications.WebApp.Tests.csproj", "{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -186,6 +188,18 @@ Global
 		{9A0B908E-D0FE-4ECE-BB55-E1A7E0FFE884}.Release|x64.Build.0 = Release|Any CPU
 		{9A0B908E-D0FE-4ECE-BB55-E1A7E0FFE884}.Release|x86.ActiveCfg = Release|Any CPU
 		{9A0B908E-D0FE-4ECE-BB55-E1A7E0FFE884}.Release|x86.Build.0 = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|x64.Build.0 = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Debug|x86.Build.0 = Debug|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|x64.ActiveCfg = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|x64.Build.0 = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|x86.ActiveCfg = Release|Any CPU
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -202,6 +216,7 @@ Global
 		{F3434EC2-9EDA-4963-94B2-858BC8985F8C} = {CAC6F7E5-12C0-1341-35BC-677670F2CFC4}
 		{8E6F6E73-46DC-4042-BDF5-D515011D4718} = {CAC6F7E5-12C0-1341-35BC-677670F2CFC4}
 		{9A0B908E-D0FE-4ECE-BB55-E1A7E0FFE884} = {CAC6F7E5-12C0-1341-35BC-677670F2CFC4}
+		{EDD1C75E-10DA-4AC7-A525-1069B20D3F01} = {9A9F4BCD-4690-4DC9-99E0-163E524D6695}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7317EC1A-795D-48E3-A83D-7B21F8672660}

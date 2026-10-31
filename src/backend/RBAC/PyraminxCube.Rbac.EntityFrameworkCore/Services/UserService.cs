@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using PyraminxCube.Rbac.Core.Abstractions;
 using PyraminxCube.Rbac.Core.Models;
 using PyraminxCube.Rbac.Core.Models.Dto;
 using PyraminxCube.Rbac.Core.Services;
+using PyraminxCube.Rbac.Core.Security;
 using PyraminxCube.Rbac.EntityFrameworkCore.Entities;
-using System.Security.Cryptography;
-using System.Text;
 using DataScopeFlag = PyraminxCube.Rbac.Core.Models.DataScopeFlag;
 using DataScopeValue = PyraminxCube.Rbac.Core.Models.DataScopeValue;
 
@@ -16,10 +16,12 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
     public class UserService : IUserService
     {
         private readonly RbacDbContext _dbContext;
+        private readonly IPermissionCache _permissionCache;
 
-        public UserService(RbacDbContext dbContext)
+        public UserService(RbacDbContext dbContext, IPermissionCache permissionCache)
         {
             _dbContext = dbContext;
+            _permissionCache = permissionCache;
         }
 
         #region U-001 用户列表
@@ -139,7 +141,7 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 TenantId = tenantId,
                 Username = request.Username,
                 Email = request.Email,
-                Password = HashPassword(request.Password),
+                Password = PasswordHasher.Hash(request.Password),
                 Status = 1,
                 IsSuperAdmin = request.IsSuperAdmin,
                 CreateTime = DateTimeOffset.UtcNow,
@@ -283,6 +285,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 删除后立即失效权限缓存，确保被删除用户的权限即时收回
+            await _permissionCache.RemoveAsync(userId, tenantId, cancellationToken);
         }
 
         #endregion
@@ -305,6 +310,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             user.Status = 1;
             user.ModifyTime = DateTimeOffset.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 状态变更后立即失效权限缓存：禁用期间缓存的是空权限，重新启用后需回源重载
+            await _permissionCache.RemoveAsync(userId, tenantId, cancellationToken);
         }
 
         public async Task DisableAsync(
@@ -328,6 +336,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             user.Status = 0;
             user.ModifyTime = DateTimeOffset.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 禁用后立即失效权限缓存，确保权限即时生效
+            await _permissionCache.RemoveAsync(userId, tenantId, cancellationToken);
         }
 
         public async Task<bool> ToggleStatusAsync(
@@ -352,6 +363,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             user.ModifyTime = DateTimeOffset.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            // 状态变更后立即失效权限缓存，确保权限即时生效（PATCH {id}/status 走本方法）
+            await _permissionCache.RemoveAsync(userId, tenantId, cancellationToken);
+
             return user.Status == 1;
         }
 
@@ -372,7 +386,7 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 throw new InvalidOperationException($"用户不存在 (ID: {request.UserId})");
             }
 
-            user.Password = HashPassword(request.NewPassword);
+            user.Password = PasswordHasher.Hash(request.NewPassword);
             user.ModifyTime = DateTimeOffset.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
@@ -395,42 +409,79 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 throw new InvalidOperationException($"用户不存在 (ID: {request.UserId})");
             }
 
-            // 获取用户当前的角色
+            // 验证所有目标角色存在
+            if (request.RoleIds.Count > 0)
+            {
+                var validRoleIds = await _dbContext.Roles
+                    .Where(r => r.TenantId == tenantId && request.RoleIds.Contains(r.Id))
+                    .Select(r => r.Id)
+                    .ToListAsync(cancellationToken);
+
+                var invalidRoleId = request.RoleIds.FirstOrDefault(id => !validRoleIds.Contains(id));
+                if (invalidRoleId != default)
+                {
+                    throw new InvalidOperationException($"角色不存在 (ID: {invalidRoleId})");
+                }
+            }
+
+            var targetRoleIds = request.RoleIds.Distinct().ToHashSet();
+
+            // 当前的活跃关联（全局查询过滤器已排除软删除行）
             var existingRoles = await _dbContext.UserRoles
                 .Where(ur => ur.UserId == request.UserId && ur.TenantId == tenantId)
                 .ToListAsync(cancellationToken);
 
-            // 软删除所有旧角色
-            foreach (var role in existingRoles)
+            // 全量替换语义：不再属于目标集合的关联做软删除
+            foreach (var userRole in existingRoles.Where(ur => !targetRoleIds.Contains(ur.RoleId)))
             {
-                role.IsDeleted = true;
-                role.ModifyTime = DateTimeOffset.UtcNow;
+                userRole.IsDeleted = true;
+                userRole.ModifyTime = DateTimeOffset.UtcNow;
             }
 
-            // 添加新角色
-            if (request.RoleIds.Count > 0)
-            {
-                foreach (var roleId in request.RoleIds)
-                {
-                    // 验证角色是否存在
-                    if (!await _dbContext.Roles.AnyAsync(r => r.Id == roleId && r.TenantId == tenantId, cancellationToken))
-                    {
-                        throw new InvalidOperationException($"角色不存在 (ID: {roleId})");
-                    }
+            // 需要补齐的 = 目标集合 - 当前活跃集合
+            var missingRoleIds = targetRoleIds
+                .Except(existingRoles.Select(ur => ur.RoleId))
+                .ToHashSet();
 
-                    var userRole = new RbacUserRole
+            if (missingRoleIds.Count > 0)
+            {
+                // 唯一索引 (TenantId, UserId, RoleId) 不区分软删除状态，
+                // 同键的历史软删行不能通过重新 INSERT 恢复（同批保存会触发 UNIQUE 冲突），改为复活（IsDeleted=false）
+                var revivableCandidates = await _dbContext.UserRoles
+                    .IgnoreQueryFilters()
+                    .Where(ur => ur.UserId == request.UserId
+                        && ur.TenantId == tenantId
+                        && ur.IsDeleted
+                        && missingRoleIds.Contains(ur.RoleId))
+                    .ToListAsync(cancellationToken);
+
+                foreach (var userRole in revivableCandidates
+                    .GroupBy(ur => ur.RoleId)
+                    .Select(group => group.First()))
+                {
+                    userRole.IsDeleted = false;
+                    userRole.ModifyTime = DateTimeOffset.UtcNow;
+                    missingRoleIds.Remove(userRole.RoleId);
+                }
+
+                // 从未分配过的角色才插入新行
+                foreach (var roleId in missingRoleIds)
+                {
+                    _dbContext.UserRoles.Add(new RbacUserRole
                     {
                         TenantId = tenantId,
                         UserId = request.UserId,
                         RoleId = roleId,
                         CreateTime = DateTimeOffset.UtcNow,
                         ModifyTime = DateTimeOffset.UtcNow
-                    };
-                    _dbContext.UserRoles.Add(userRole);
+                    });
                 }
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // 角色变更后立即失效权限缓存，确保权限即时生效
+            await _permissionCache.RemoveAsync(request.UserId, tenantId, cancellationToken);
         }
 
         public async Task<List<long>> GetUserRoleIdsAsync(
@@ -458,6 +509,14 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 UserId = userId,
                 TenantId = tenantId
             };
+
+            // 与授权链路（PermissionService）保持一致：用户不存在或被禁用时不授予任何权限
+            var userActive = await _dbContext.Users
+                .AnyAsync(u => u.Id == userId && u.TenantId == tenantId && u.Status == 1, cancellationToken);
+            if (!userActive)
+            {
+                return permissions;
+            }
 
             // 获取用户的所有角色ID
             var roleIds = await _dbContext.UserRoles
@@ -531,59 +590,91 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
 
         #endregion
 
-        #region 私有方法
+        #region 用户认证
 
         /// <summary>
-        /// 使用 PBKDF2 加密密码
+        /// 用户名密码认证
         /// </summary>
-        private static string HashPassword(string password)
+        public async Task<AuthenticateResult?> AuthenticateAsync(
+            long tenantId,
+            string username,
+            string password,
+            CancellationToken cancellationToken = default)
         {
-            // 生成随机盐
-            byte[] salt = RandomNumberGenerator.GetBytes(16);
+            // 按租户+用户名查找用户（软删除用户会被全局过滤器排除，属于预期行为）
+            var user = await _dbContext.Users
+                .FirstOrDefaultAsync(u => u.TenantId == tenantId && u.Username == username, cancellationToken);
 
-            // 使用 PBKDF2 生成哈希
-            var hash = Rfc2898DeriveBytes.Pbkdf2(
-                Encoding.UTF8.GetBytes(password),
-                salt,
-                100000,
-                HashAlgorithmName.SHA256,
-                32);
-
-            // 合并盐和哈希
-            byte[] hashBytes = new byte[48];
-            Array.Copy(salt, 0, hashBytes, 0, 16);
-            Array.Copy(hash, 0, hashBytes, 16, 32);
-
-            return Convert.ToBase64String(hashBytes);
-        }
-
-        /// <summary>
-        /// 验证密码
-        /// </summary>
-        private static bool VerifyPassword(string password, string storedHash)
-        {
-            byte[] hashBytes = Convert.FromBase64String(storedHash);
-
-            byte[] salt = new byte[16];
-            Array.Copy(hashBytes, 0, salt, 0, 16);
-
-            var hash = Rfc2898DeriveBytes.Pbkdf2(
-                Encoding.UTF8.GetBytes(password),
-                salt,
-                100000,
-                HashAlgorithmName.SHA256,
-                32);
-
-            for (int i = 0; i < 32; i++)
+            // 用户不存在或密码错误
+            if (user == null || !PasswordHasher.Verify(password, user.Password))
             {
-                if (hashBytes[i + 16] != hash[i])
-                {
-                    return false;
-                }
+                return null;
             }
 
-            return true;
+            // 账户被禁用
+            if (user.Status == 0)
+            {
+                throw new InvalidOperationException("账户已被禁用");
+            }
+
+            // 查询用户角色
+            var roleIds = await _dbContext.UserRoles
+                .Where(ur => ur.UserId == user.Id && ur.TenantId == tenantId)
+                .Select(ur => ur.RoleId)
+                .ToListAsync(cancellationToken);
+
+            // 查询用户昵称
+            var nickname = await _dbContext.UserProfiles
+                .Where(p => p.UserId == user.Id && p.TenantId == tenantId)
+                .Select(p => p.Nickname)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            return new AuthenticateResult
+            {
+                UserId = user.Id,
+                Username = user.Username,
+                Nickname = nickname,
+                IsSuperAdmin = user.IsSuperAdmin,
+                RoleIds = roleIds
+            };
         }
+
+        /// <summary>
+        /// 获取处于启用状态的用户安全信息（刷新令牌时查库校验用户状态，并重读最新角色）
+        /// </summary>
+        public async Task<AuthenticateResult?> GetActiveUserAsync(
+            long tenantId,
+            long userId,
+            CancellationToken cancellationToken = default)
+        {
+            // 软删除用户会被全局过滤器排除
+            var user = await _dbContext.Users
+                .FirstOrDefaultAsync(u => u.Id == userId && u.TenantId == tenantId, cancellationToken);
+
+            // 用户不存在、已删除或已禁用：不允许刷新令牌
+            if (user == null || user.Status == 0)
+            {
+                return null;
+            }
+
+            // 角色以数据库当前状态为准（角色被收回后立即无法通过刷新续期获得旧角色）
+            var roleIds = await _dbContext.UserRoles
+                .Where(ur => ur.UserId == user.Id && ur.TenantId == tenantId)
+                .Select(ur => ur.RoleId)
+                .ToListAsync(cancellationToken);
+
+            return new AuthenticateResult
+            {
+                UserId = user.Id,
+                Username = user.Username,
+                IsSuperAdmin = user.IsSuperAdmin,
+                RoleIds = roleIds
+            };
+        }
+
+        #endregion
+
+        #region 私有方法
 
         /// <summary>
         /// 加载数据权限（多角色合并逻辑）

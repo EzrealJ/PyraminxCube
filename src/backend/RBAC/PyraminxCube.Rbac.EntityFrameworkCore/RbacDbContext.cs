@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PyraminxCube.Rbac.EntityFrameworkCore.Entities;
 
 namespace PyraminxCube.Rbac.EntityFrameworkCore
@@ -52,6 +54,41 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore
 
             // 全局查询过滤器：软删除
             ConfigureSoftDeleteFilter(modelBuilder);
+
+            // SQLite 提供程序不支持 DateTimeOffset 的比较与 ORDER BY 翻译，
+            // 统一转换为 UTC ticks（long）存储，保证排序/过滤可翻译且字典序正确
+            if (Database.IsSqlite())
+            {
+                ConfigureSqliteDateTimeOffsetConversion(modelBuilder);
+            }
+        }
+
+        /// <summary>
+        /// 为 SQLite 提供程序的所有 DateTimeOffset 属性配置值转换（UTC ticks）
+        /// </summary>
+        /// <param name="modelBuilder">模型构建器</param>
+        private static void ConfigureSqliteDateTimeOffsetConversion(ModelBuilder modelBuilder)
+        {
+            var converter = new ValueConverter<DateTimeOffset, long>(
+                d => d.UtcTicks,
+                l => new DateTimeOffset(l, TimeSpan.Zero));
+            var comparer = new ValueComparer<DateTimeOffset>(
+                (a, b) => a.UtcTicks == b.UtcTicks,
+                d => d.UtcTicks.GetHashCode(),
+                d => d);
+
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetProperties())
+                {
+                    if (property.ClrType == typeof(DateTimeOffset))
+                    {
+                        modelBuilder.Entity(entityType.ClrType)
+                            .Property(property.Name)
+                            .HasConversion(converter, comparer);
+                    }
+                }
+            }
         }
 
         private static void ConfigureSoftDeleteFilter(ModelBuilder modelBuilder)

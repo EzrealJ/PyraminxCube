@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models.Dto;
 using PyraminxCube.Rbac.Core.Services;
 
@@ -23,6 +24,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度列表
     /// </summary>
     [HttpGet]
+    [ApiPermission("rbac:data-dimensions:list")]
     public async Task<ActionResult> GetList(
         [FromQuery] string? dimensionCode,
         [FromQuery] string? dimensionName,
@@ -44,6 +46,7 @@ public class DataDimensionsController : BaseController
     /// 获取所有维度（下拉选择用）
     /// </summary>
     [HttpGet("all")]
+    [ApiPermission("rbac:data-dimensions:get-all")]
     public async Task<ActionResult> GetAll()
     {
         var dimensions = await _dataDimensionService.GetAllListAsync();
@@ -54,6 +57,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度详情
     /// </summary>
     [HttpGet("{id}")]
+    [ApiPermission("rbac:data-dimensions:detail")]
     public async Task<ActionResult> GetById(long id)
     {
         var dimension = await _dataDimensionService.GetByIdAsync(id);
@@ -68,6 +72,7 @@ public class DataDimensionsController : BaseController
     /// 创建维度
     /// </summary>
     [HttpPost]
+    [ApiPermission("rbac:data-dimensions:create")]
     public async Task<ActionResult> Create([FromBody] CreateDataDimensionRequest request)
     {
         var dimensionId = await _dataDimensionService.CreateAsync(request);
@@ -78,6 +83,7 @@ public class DataDimensionsController : BaseController
     /// 更新维度
     /// </summary>
     [HttpPut("{id}")]
+    [ApiPermission("rbac:data-dimensions:update")]
     public async Task<ActionResult> Update(long id, [FromBody] UpdateDataDimensionRequest request)
     {
         if (id != request.Id)
@@ -93,6 +99,7 @@ public class DataDimensionsController : BaseController
     /// 删除维度
     /// </summary>
     [HttpDelete("{id}")]
+    [ApiPermission("rbac:data-dimensions:delete")]
     public async Task<ActionResult> Delete(long id)
     {
         var result = await _dataDimensionService.DeleteAsync(id);
@@ -107,6 +114,7 @@ public class DataDimensionsController : BaseController
     /// 检查维度是否可删除
     /// </summary>
     [HttpGet("{id}/deletable")]
+    [ApiPermission("rbac:data-dimensions:check-deletable")]
     public async Task<ActionResult> CheckDeletable(long id)
     {
         var result = await _dataDimensionService.CheckUsageAsync(id);
@@ -121,6 +129,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度值列表
     /// </summary>
     [HttpGet("{id}/scopes")]
+    [ApiPermission("rbac:data-dimensions:get-scopes")]
     public async Task<ActionResult> GetScopes(
         long id,
         [FromQuery] string? scopeCode,
@@ -144,6 +153,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度值详情
     /// </summary>
     [HttpGet("scopes/{scopeId}")]
+    [ApiPermission("rbac:data-dimensions:get-scope")]
     public async Task<ActionResult> GetScopeById(long scopeId)
     {
         var scope = await _dataDimensionService.GetScopeByIdAsync(scopeId);
@@ -158,6 +168,7 @@ public class DataDimensionsController : BaseController
     /// 创建维度值
     /// </summary>
     [HttpPost("{id}/scopes")]
+    [ApiPermission("rbac:data-dimensions:create-scope")]
     public async Task<ActionResult> CreateScope(long id, [FromBody] CreateDataScopeRequest request)
     {
         if (id != request.DimensionId)
@@ -173,6 +184,7 @@ public class DataDimensionsController : BaseController
     /// 更新维度值
     /// </summary>
     [HttpPut("scopes/{scopeId}")]
+    [ApiPermission("rbac:data-dimensions:update-scope")]
     public async Task<ActionResult> UpdateScope(long scopeId, [FromBody] UpdateDataScopeRequest request)
     {
         if (scopeId != request.Id)
@@ -188,6 +200,7 @@ public class DataDimensionsController : BaseController
     /// 删除维度值
     /// </summary>
     [HttpDelete("scopes/{scopeId}")]
+    [ApiPermission("rbac:data-dimensions:delete-scope")]
     public async Task<ActionResult> DeleteScope(long scopeId)
     {
         var result = await _dataDimensionService.DeleteScopeAsync(scopeId);
@@ -202,6 +215,7 @@ public class DataDimensionsController : BaseController
     /// 检查维度值是否可删除
     /// </summary>
     [HttpGet("scopes/{scopeId}/deletable")]
+    [ApiPermission("rbac:data-dimensions:check-scope-deletable")]
     public async Task<ActionResult> CheckScopeDeletable(long scopeId)
     {
         var result = await _dataDimensionService.CheckScopeUsageAsync(scopeId);
@@ -216,6 +230,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度值树形结构
     /// </summary>
     [HttpGet("{id}/scopes/tree")]
+    [ApiPermission("rbac:data-dimensions:scope-tree")]
     public async Task<ActionResult> GetScopeTree(long id)
     {
         var tree = await _dataDimensionService.GetScopeTreeAsync(id);
@@ -226,6 +241,7 @@ public class DataDimensionsController : BaseController
     /// 移动维度值
     /// </summary>
     [HttpPatch("scopes/{scopeId}/move")]
+    [ApiPermission("rbac:data-dimensions:move-scope")]
     public async Task<ActionResult> MoveScope(long scopeId, [FromBody] MoveDataScopeRequest request)
     {
         if (scopeId != request.ScopeId)
@@ -241,6 +257,7 @@ public class DataDimensionsController : BaseController
     /// 批量更新维度值排序
     /// </summary>
     [HttpPatch("{id}/scopes/sort")]
+    [ApiPermission("rbac:data-dimensions:update-scope-sort-orders")]
     public async Task<ActionResult> UpdateScopeSortOrders(long id, [FromBody] Dictionary<long, int> sortOrders)
     {
         await _dataDimensionService.UpdateScopeSortOrdersAsync(id, sortOrders);
@@ -255,6 +272,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度映射列表
     /// </summary>
     [HttpGet("{id}/mappings")]
+    [ApiPermission("rbac:data-dimensions:get-mappings")]
     public async Task<ActionResult> GetMappings(long id, [FromQuery] string? tableName)
     {
         var mappings = await _dataDimensionService.GetMappingListAsync(new DataDimensionMappingQueryParams
@@ -270,6 +288,7 @@ public class DataDimensionsController : BaseController
     /// 获取维度映射详情
     /// </summary>
     [HttpGet("mappings/{mappingId}")]
+    [ApiPermission("rbac:data-dimensions:get-mapping")]
     public async Task<ActionResult> GetMappingById(long mappingId)
     {
         var mapping = await _dataDimensionService.GetMappingByIdAsync(mappingId);
@@ -284,6 +303,7 @@ public class DataDimensionsController : BaseController
     /// 创建维度映射
     /// </summary>
     [HttpPost("{id}/mappings")]
+    [ApiPermission("rbac:data-dimensions:create-mapping")]
     public async Task<ActionResult> CreateMapping(long id, [FromBody] CreateDataDimensionMappingRequest request)
     {
         if (id != request.DimensionId)
@@ -299,6 +319,7 @@ public class DataDimensionsController : BaseController
     /// 更新维度映射
     /// </summary>
     [HttpPut("mappings/{mappingId}")]
+    [ApiPermission("rbac:data-dimensions:update-mapping")]
     public async Task<ActionResult> UpdateMapping(long mappingId, [FromBody] UpdateDataDimensionMappingRequest request)
     {
         if (mappingId != request.Id)
@@ -314,6 +335,7 @@ public class DataDimensionsController : BaseController
     /// 删除维度映射
     /// </summary>
     [HttpDelete("mappings/{mappingId}")]
+    [ApiPermission("rbac:data-dimensions:delete-mapping")]
     public async Task<ActionResult> DeleteMapping(long mappingId)
     {
         await _dataDimensionService.DeleteMappingAsync(mappingId);

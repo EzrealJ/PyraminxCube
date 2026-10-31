@@ -178,5 +178,36 @@ namespace PyraminxCube.Rbac.Core.Services
             CancellationToken cancellationToken = default);
 
         #endregion
+
+        #region 用户认证
+
+        /// <summary>
+        /// 用户名密码认证
+        /// </summary>
+        /// <param name="tenantId">租户ID</param>
+        /// <param name="username">用户名</param>
+        /// <param name="password">明文密码</param>
+        /// <param name="cancellationToken">取消令牌</param>
+        /// <returns>认证结果；用户不存在或密码错误时返回 null；账户被禁用时抛出 <see cref="InvalidOperationException"/></returns>
+        Task<AuthenticateResult?> AuthenticateAsync(
+            long tenantId,
+            string username,
+            string password,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// 获取处于启用状态的用户安全信息（含数据库中最新的角色与超管标记）。
+        /// <para>供刷新令牌链路查库校验：用户被删除（软删除）、被禁用或角色被收回时返回 null，无法续期。</para>
+        /// </summary>
+        /// <param name="tenantId">租户ID</param>
+        /// <param name="userId">用户ID</param>
+        /// <param name="cancellationToken">取消令牌</param>
+        /// <returns>用户安全信息；用户不存在、已删除或已禁用时返回 null</returns>
+        Task<AuthenticateResult?> GetActiveUserAsync(
+            long tenantId,
+            long userId,
+            CancellationToken cancellationToken = default);
+
+        #endregion
     }
 }

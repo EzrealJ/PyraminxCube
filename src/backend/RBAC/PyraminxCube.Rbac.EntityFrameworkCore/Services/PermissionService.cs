@@ -21,18 +21,19 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
 
         public async Task<UserPermissions> GetUserPermissionsAsync(long userId, long tenantId, CancellationToken cancellationToken = default)
         {
-            // 先从缓存获取
-            var cached = await _cache.GetAsync(userId, tenantId, cancellationToken);
-            if (cached != null)
+            // 先从缓存获取（同时取得读取时使用的租户代数）
+            var lookup = await _cache.GetAsync(userId, tenantId, cancellationToken);
+            if (lookup.Permissions != null)
             {
-                return cached;
+                return lookup.Permissions;
             }
 
             // 从数据库加载
             var permissions = await LoadUserPermissionsFromDbAsync(userId, tenantId, cancellationToken);
 
-            // 写入缓存
-            await _cache.SetAsync(permissions, null, cancellationToken);
+            // 回填缓存时沿用读取时的代数：若加载期间缓存已被失效（升代），
+            // 本次写入只会落入废弃的旧代键，不会把旧权限数据写进新代数缓存
+            await _cache.SetAsync(permissions, lookup.Generation, null, cancellationToken);
 
             return permissions;
         }
@@ -107,6 +108,16 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 UserId = userId,
                 TenantId = tenantId
             };
+
+            // 授权链路状态校验：用户必须存在且处于启用状态才授予任何权限
+            //（软删除用户已被全局过滤器排除；禁用用户的空权限结果同样进缓存，
+            // 重新启用时由用户状态变更接口即时失效缓存）
+            var userActive = await _dbContext.Users
+                .AnyAsync(u => u.Id == userId && u.TenantId == tenantId && u.Status == 1, cancellationToken);
+            if (!userActive)
+            {
+                return permissions;
+            }
 
             // 获取用户的所有角色ID
             var roleIds = await _dbContext.UserRoles

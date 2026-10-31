@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Services;
 
 namespace PyraminxCube.Applications.WebApp.Controllers;
@@ -20,6 +21,7 @@ public class FeaturePermissionsController : BaseController
     /// 获取功能权限树
     /// </summary>
     [HttpGet("tree")]
+    [ApiPermission("rbac:feature-permissions:tree")]
     public async Task<ActionResult> GetTree()
     {
         var tree = await _featurePermissionService.GetTreeAsync();
@@ -30,6 +32,7 @@ public class FeaturePermissionsController : BaseController
     /// 获取启用的功能权限树
     /// </summary>
     [HttpGet("tree/enabled")]
+    [ApiPermission("rbac:feature-permissions:enabled-tree")]
     public async Task<ActionResult> GetEnabledTree()
     {
         var tree = await _featurePermissionService.GetEnabledTreeAsync();
@@ -40,6 +43,7 @@ public class FeaturePermissionsController : BaseController
     /// 获取所有功能权限（平铺列表）
     /// </summary>
     [HttpGet("all")]
+    [ApiPermission("rbac:feature-permissions:get-all")]
     public async Task<ActionResult> GetAll()
     {
         var features = await _featurePermissionService.GetAllAsync();
@@ -50,6 +54,7 @@ public class FeaturePermissionsController : BaseController
     /// 创建功能节点
     /// </summary>
     [HttpPost]
+    [ApiPermission("rbac:feature-permissions:create")]
     public async Task<ActionResult> Create([FromBody] CreateFeaturePermissionRequest request)
     {
         var featureId = await _featurePermissionService.CreateAsync(request);
@@ -60,6 +65,7 @@ public class FeaturePermissionsController : BaseController
     /// 更新功能节点
     /// </summary>
     [HttpPut("{id}")]
+    [ApiPermission("rbac:feature-permissions:update")]
     public async Task<ActionResult> Update(long id, [FromBody] UpdateFeaturePermissionRequest request)
     {
         if (id != request.Id)
@@ -75,6 +81,7 @@ public class FeaturePermissionsController : BaseController
     /// 删除功能节点
     /// </summary>
     [HttpDelete("{id}")]
+    [ApiPermission("rbac:feature-permissions:delete")]
     public async Task<ActionResult> Delete(long id)
     {
         var (canDelete, childCount) = await _featurePermissionService.CheckCanDeleteAsync(id);
@@ -91,6 +98,7 @@ public class FeaturePermissionsController : BaseController
     /// 检查节点是否可删除
     /// </summary>
     [HttpGet("{id}/deletable")]
+    [ApiPermission("rbac:feature-permissions:check-deletable")]
     public async Task<ActionResult> CheckDeletable(long id)
     {
         var (canDelete, childCount) = await _featurePermissionService.CheckCanDeleteAsync(id);
@@ -101,6 +109,7 @@ public class FeaturePermissionsController : BaseController
     /// 调整节点顺序
     /// </summary>
     [HttpPatch("{id}/sort")]
+    [ApiPermission("rbac:feature-permissions:update-sort-order")]
     public async Task<ActionResult> UpdateSortOrder(long id, [FromBody] UpdateFeatureSortOrderRequest request)
     {
         if (id != request.Id)
@@ -116,6 +125,7 @@ public class FeaturePermissionsController : BaseController
     /// 批量调整节点顺序
     /// </summary>
     [HttpPatch("sort/batch")]
+    [ApiPermission("rbac:feature-permissions:update-sort-order-batch")]
     public async Task<ActionResult> UpdateSortOrderBatch([FromBody] List<UpdateFeatureSortOrderRequest> requests)
     {
         await _featurePermissionService.UpdateSortOrderBatchAsync(requests);
@@ -128,6 +138,7 @@ public class FeaturePermissionsController : BaseController
     /// 获取功能按钮关联的 API 列表
     /// </summary>
     [HttpGet("{id}/apis")]
+    [ApiPermission("rbac:feature-permissions:get-apis")]
     public async Task<ActionResult> GetAssignedApis(long id)
     {
         var apis = await _featurePermissionService.GetAssignedApisAsync(id);
@@ -138,6 +149,7 @@ public class FeaturePermissionsController : BaseController
     /// 为功能按钮关联 API
     /// </summary>
     [HttpPost("{id}/apis")]
+    [ApiPermission("rbac:feature-permissions:assign-api")]
     public async Task<ActionResult> AssignApi(long id, [FromBody] AssignApiToFeatureRequest request)
     {
         if (id != request.FeatureId)
@@ -153,6 +165,7 @@ public class FeaturePermissionsController : BaseController
     /// 移除功能按钮的 API 关联
     /// </summary>
     [HttpDelete("{id}/apis/{apiId}")]
+    [ApiPermission("rbac:feature-permissions:remove-api")]
     public async Task<ActionResult> RemoveApi(long id, long apiId)
     {
         await _featurePermissionService.RemoveApiAsync(id, apiId);
@@ -163,6 +176,7 @@ public class FeaturePermissionsController : BaseController
     /// 批量设置功能按钮与 API 的关联
     /// </summary>
     [HttpPut("{id}/apis")]
+    [ApiPermission("rbac:feature-permissions:assign-batch-apis")]
     public async Task<ActionResult> AssignBatchApis(long id, [FromBody] BatchAssignApisToFeaturesRequest request)
     {
         if (id != request.FeatureId)
@@ -178,6 +192,7 @@ public class FeaturePermissionsController : BaseController
     /// 清除功能按钮的所有 API 关联
     /// </summary>
     [HttpDelete("{id}/apis")]
+    [ApiPermission("rbac:feature-permissions:clear-apis")]
     public async Task<ActionResult> ClearAllApis(long id)
     {
         await _featurePermissionService.ClearAllApisAsync(id);

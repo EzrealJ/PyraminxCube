@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PyraminxCube.Rbac.Core.Abstractions;
 using PyraminxCube.Rbac.Core.Services;
+using PyraminxCube.Rbac.EntityFrameworkCore.Seeding;
 using PyraminxCube.Rbac.EntityFrameworkCore.Services;
 
 namespace PyraminxCube.Rbac.EntityFrameworkCore.Extensions
@@ -62,6 +63,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Extensions
             services.AddScoped<IApiPermissionService, ApiPermissionService>();
             services.AddScoped<IFeaturePermissionService, FeaturePermissionService>();
             services.AddScoped<IDataDimensionService, DataDimensionService>();
+
+            // 种子数据注入器
+            services.AddScoped<RbacDataSeeder>();
 
             // 注册维度映射配置
             services.AddSingleton<IDataDimensionMapping, DataDimensionMapping>();

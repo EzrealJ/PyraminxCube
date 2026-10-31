@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models.Dto;
 using PyraminxCube.Rbac.Core.Services;
 
@@ -21,6 +22,7 @@ public class ApiPermissionsController : BaseController
     /// 获取 API 列表
     /// </summary>
     [HttpGet]
+    [ApiPermission("rbac:api-permissions:list")]
     public async Task<ActionResult> GetList(
         [FromQuery] string? keyword,
         [FromQuery] string? httpMethod,
@@ -44,6 +46,7 @@ public class ApiPermissionsController : BaseController
     /// 获取所有 API（下拉选择用）
     /// </summary>
     [HttpGet("all")]
+    [ApiPermission("rbac:api-permissions:get-all")]
     public async Task<ActionResult> GetAll()
     {
         var apis = await _apiPermissionService.GetAllAsync();
@@ -54,6 +57,7 @@ public class ApiPermissionsController : BaseController
     /// 创建 API
     /// </summary>
     [HttpPost]
+    [ApiPermission("rbac:api-permissions:create")]
     public async Task<ActionResult> Create([FromBody] CreateApiPermissionRequest request)
     {
         var apiId = await _apiPermissionService.CreateAsync(request);
@@ -64,6 +68,7 @@ public class ApiPermissionsController : BaseController
     /// 更新 API
     /// </summary>
     [HttpPut("{id}")]
+    [ApiPermission("rbac:api-permissions:update")]
     public async Task<ActionResult> Update(long id, [FromBody] UpdateApiPermissionRequest request)
     {
         if (id != request.Id)
@@ -79,6 +84,7 @@ public class ApiPermissionsController : BaseController
     /// 删除 API
     /// </summary>
     [HttpDelete("{id}")]
+    [ApiPermission("rbac:api-permissions:delete")]
     public async Task<ActionResult> Delete(long id)
     {
         await _apiPermissionService.DeleteAsync(id);
@@ -89,6 +95,7 @@ public class ApiPermissionsController : BaseController
     /// 批量删除 API
     /// </summary>
     [HttpDelete("batch")]
+    [ApiPermission("rbac:api-permissions:delete-batch")]
     public async Task<ActionResult> DeleteBatch([FromBody] List<long> apiIds)
     {
         await _apiPermissionService.DeleteBatchAsync(apiIds);
@@ -101,6 +108,7 @@ public class ApiPermissionsController : BaseController
     /// 获取 API 分组列表
     /// </summary>
     [HttpGet("groups")]
+    [ApiPermission("rbac:api-permissions:get-groups")]
     public async Task<ActionResult> GetGroups()
     {
         var groups = await _apiPermissionService.GetGroupsAsync();
@@ -111,6 +119,7 @@ public class ApiPermissionsController : BaseController
     /// 获取 API 分组及其下的 API 列表
     /// </summary>
     [HttpGet("groups-with-apis")]
+    [ApiPermission("rbac:api-permissions:get-groups-with-apis")]
     public async Task<ActionResult> GetGroupsWithApis()
     {
         var groups = await _apiPermissionService.GetGroupsWithApisAsync();
@@ -121,6 +130,7 @@ public class ApiPermissionsController : BaseController
     /// 创建 API 分组
     /// </summary>
     [HttpPost("groups")]
+    [ApiPermission("rbac:api-permissions:create-group")]
     public async Task<ActionResult> CreateGroup([FromBody] CreateApiGroupRequest request)
     {
         var groupId = await _apiPermissionService.CreateGroupAsync(request);
@@ -131,6 +141,7 @@ public class ApiPermissionsController : BaseController
     /// 更新 API 分组
     /// </summary>
     [HttpPut("groups/{id}")]
+    [ApiPermission("rbac:api-permissions:update-group")]
     public async Task<ActionResult> UpdateGroup(long id, [FromBody] UpdateApiGroupRequest request)
     {
         if (id != request.Id)
@@ -146,6 +157,7 @@ public class ApiPermissionsController : BaseController
     /// 删除 API 分组
     /// </summary>
     [HttpDelete("groups/{id}")]
+    [ApiPermission("rbac:api-permissions:delete-group")]
     public async Task<ActionResult> DeleteGroup(long id)
     {
         var (canDelete, apiCount) = await _apiPermissionService.CheckGroupCanDeleteAsync(id);
@@ -162,6 +174,7 @@ public class ApiPermissionsController : BaseController
     /// 检查分组是否可删除
     /// </summary>
     [HttpGet("groups/{id}/deletable")]
+    [ApiPermission("rbac:api-permissions:check-group-deletable")]
     public async Task<ActionResult> CheckGroupDeletable(long id)
     {
         var (canDelete, apiCount) = await _apiPermissionService.CheckGroupCanDeleteAsync(id);
@@ -176,6 +189,7 @@ public class ApiPermissionsController : BaseController
     /// 将 API 分配到分组
     /// </summary>
     [HttpPatch("{id}/group")]
+    [ApiPermission("rbac:api-permissions:assign-to-group")]
     public async Task<ActionResult> AssignToGroup(long id, [FromBody] AssignApiToGroupRequest request)
     {
         if (id != request.ApiId)
@@ -191,6 +205,7 @@ public class ApiPermissionsController : BaseController
     /// 批量将 API 分配到分组
     /// </summary>
     [HttpPatch("batch/group")]
+    [ApiPermission("rbac:api-permissions:assign-batch-to-group")]
     public async Task<ActionResult> AssignBatchToGroup([FromBody] AssignBatchApiToGroupRequest request)
     {
         await _apiPermissionService.AssignBatchToGroupAsync(request);
@@ -205,6 +220,7 @@ public class ApiPermissionsController : BaseController
     /// 扫描 API（从代码注解）
     /// </summary>
     [HttpPost("scan")]
+    [ApiPermission("rbac:api-permissions:scan")]
     public async Task<ActionResult> Scan()
     {
         var result = await _apiPermissionService.ScanFromCodeAsync();
@@ -215,6 +231,7 @@ public class ApiPermissionsController : BaseController
     /// 导入扫描的 API
     /// </summary>
     [HttpPost("import")]
+    [ApiPermission("rbac:api-permissions:import")]
     public async Task<ActionResult> Import([FromBody] ImportScannedApisRequest request)
     {
         var result = await _apiPermissionService.ImportScannedApisAsync(request);

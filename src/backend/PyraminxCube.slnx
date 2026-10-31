@@ -1,5 +1,7 @@
 <Solution>
-  <Folder Name="/Applications/" />
+  <Folder Name="/Applications/">
+    <Project Path="Applications\PyraminxCube.Applications.WebApp.Tests\PyraminxCube.Applications.WebApp.Tests.csproj" />
+  </Folder>
   <Folder Name="/Cache/">
     <Project Path="Cache\PyraminxCube.Cache.Abstractions\PyraminxCube.Cache.Abstractions.csproj" />
     <Project Path="Cache\PyraminxCube.Cache.Redis\PyraminxCube.Cache.Redis.csproj" />
