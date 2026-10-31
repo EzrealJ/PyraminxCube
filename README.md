@@ -29,7 +29,7 @@ PyraminxCube 不是一个单一框架，而是一组**可以自由组合的积�
 ## 快速拼装
 
 ```bash
-git clone https://github.com/<you>/PyraminxCube.git
+git clone https://github.com/EzrealJ/PyraminxCube.git
 cd PyraminxCube/src/backend
 
 # 组合示例开箱即跑（SQLite，无需外部依赖）

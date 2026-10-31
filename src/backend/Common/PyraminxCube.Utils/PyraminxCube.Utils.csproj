@@ -1,5 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="../../Project/project.props" />
+  <PropertyGroup>
+    <Description>工具集：连接串解析 IConnectionStringResolver、分布式锁抽象 IDistributedLock、雪花 ID 生成器（积木块：Utils）</Description>
+  </PropertyGroup>
 
 </Project>

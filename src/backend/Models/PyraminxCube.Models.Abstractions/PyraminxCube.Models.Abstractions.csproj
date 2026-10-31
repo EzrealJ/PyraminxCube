@@ -1,5 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="../../Project/project.props" />
+  <PropertyGroup>
+    <Description>基础实体抽象：IEntity、软删除、可见性、表/视图实体约定，是所有持久化积木的地基（积木块：Models）</Description>
+  </PropertyGroup>
 
 </Project>

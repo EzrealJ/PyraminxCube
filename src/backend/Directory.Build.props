@@ -1,0 +1,27 @@
+<Project>
+
+  <!-- 所有积木块共享的构建约定：唯一事实来源，csproj 不再重复声明 -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- NuGet 包元数据：所有积木包共用；个别包用 csproj 内同名属性覆盖 -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>Ezreal</Authors>
+    <Company>Ezreal</Company>
+    <RepositoryUrl>https://github.com/EzrealJ/PyraminxCube</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/EzrealJ/PyraminxCube</PackageProjectUrl>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageTags>pyraminx-cube;building-blocks;modular;composition</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

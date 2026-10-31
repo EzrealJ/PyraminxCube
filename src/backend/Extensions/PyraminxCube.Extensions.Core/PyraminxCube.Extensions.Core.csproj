@@ -1,6 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-
-  <Import Project="../../Project/project.props" />
+  <PropertyGroup>
+    <Description>通用扩展：ArgumentCheck 参数校验、字符串扩展（积木块：Extensions）</Description>
+  </PropertyGroup>
 
 </Project>

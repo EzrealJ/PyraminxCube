@@ -27,11 +27,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PyraminxCube.Extensions.Cor
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PyraminxCube.Cache.Abstractions", "Cache\PyraminxCube.Cache.Abstractions\PyraminxCube.Cache.Abstractions.csproj", "{7CDC555A-678C-4756-99D1-4D4F2648E071}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Project", "Project", "{BA87FD71-5DC0-48FD-84E4-F6FDE166AFD3}"
-	ProjectSection(SolutionItems) = preProject
-		Project\project.props = Project\project.props
-	EndProjectSection
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PyraminxCube.Cache.Redis", "Cache\PyraminxCube.Cache.Redis\PyraminxCube.Cache.Redis.csproj", "{C8A7695E-E7E4-4E2C-A116-D8C78E6F7B8F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Applications.WebApp", "Applications\PyraminxCube.Applications.WebApp\PyraminxCube.Applications.WebApp.csproj", "{C910265A-07B8-4922-8995-2E6AA734196D}"

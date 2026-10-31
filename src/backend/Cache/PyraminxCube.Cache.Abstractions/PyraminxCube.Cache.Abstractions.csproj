@@ -1,3 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../Project/project.props"/>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>分布式缓存与缓存键规范化抽象（积木块：Cache）</Description>
+  </PropertyGroup>
+
 </Project>

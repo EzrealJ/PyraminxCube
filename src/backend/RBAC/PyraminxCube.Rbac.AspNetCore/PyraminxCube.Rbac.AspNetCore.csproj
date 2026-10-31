@@ -1,6 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="../../Project/project.props" />
+    <PropertyGroup>
+        <Description>RBAC 的 ASP.NET Core 集成：授权处理器、ICurrentUser、AddRbacAspNetCore() 注册扩展（积木块：RBAC）</Description>
+    </PropertyGroup>
 
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
