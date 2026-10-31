@@ -4,7 +4,27 @@
 
 ## 项目概述
 
-**PyraminxCube** (金字塔魔法) - 一个以 RBAC（基于角色的访问控制）权限管理为核心的模块化 .NET 框架。
+**PyraminxCube** (金字塔魔法) - 搭积木式的 .NET 组件包集合：每个功能域独立成包、独立演进、按需取用，通过抽象解耦、自由组合，快速搭建功能完整的应用。RBAC 权限只是其中**第一块完整的业务积木**，不是项目的全部。
+
+## 积木块视角（重要）
+
+- 项目方向是"包分发 + 组合"：新功能优先做成**独立积木块**（包），而不是往现有块里堆代码
+- 推荐三层切分（参照 RBAC 块）：`Xxx.Core`（抽象/契约，零基础设施依赖）→ `Xxx.EntityFrameworkCore` / `Xxx.Redis` 等（实现）→ `Xxx.AspNetCore`（宿主集成：中间件/授权/注册扩展）
+- 块与块之间只依赖**别人的 Abstractions**，不依赖实现；跨块协作通过抽象接口完成
+- `Applications/WebApp` 只是**组合示例宿主**（演示怎么把积木拼起来），业务能力不要写死在里面；前端 `src/frontend/` 同理是未来的组合对象
+- 每块积木自带：DI 注册扩展（`AddXxx()`）、Options 配置节、必要时提供种子/默认数据与集成测试
+
+### 当前积木清单
+
+| 积木块 | 位置 | 说明 |
+|---|---|---|
+| Models.Abstractions | `src/backend/Models/` | 实体/软删除/可见性等基础抽象 |
+| Repositories | `src/backend/Repositories/` | DbContext、多租户契约抽象 |
+| Cache（Abstractions + Redis） | `src/backend/Cache/` | 分布式缓存抽象与 Redis 实现 |
+| Utils | `src/backend/Common/PyraminxCube.Utils/` | 连接串解析、分布式锁抽象、雪花 ID |
+| Extensions.Core | `src/backend/Extensions/` | 参数校验、字符串扩展 |
+| **RBAC**（Core/EFCore/AspNetCore） | `src/backend/RBAC/` | 三层权限 + 多租户 + 种子数据 + 认证闭环 |
+| WebApp（组合示例 + 测试） | `src/backend/Applications/` | 把上述积木拼成可运行应用的宿主 |
 
 ## 构建命令
 
@@ -26,26 +46,26 @@ dotnet test src/backend/PyraminxCube.sln
 ```
 src/backend/
 ├── Applications/
-│   ├── PyraminxCube.Applications.WebApp/     # 主 Web API 应用：集成 RBAC、JWT 认证（Auth/）、统一响应
+│   ├── PyraminxCube.Applications.WebApp/       # 组合示例宿主：拼装各积木块（RBAC、JWT 认证 Auth/、统一响应）
 │   └── PyraminxCube.Applications.WebApp.Tests/ # WebApp 集成测试（xUnit + WebApplicationFactory + 内存 SQLite）
-├── RBAC/                                      # RBAC 权限框架
-│   ├── PyraminxCube.Rbac.Core/               # 核心接口和模型
-│   ├── PyraminxCube.Rbac.EntityFrameworkCore/ # EF Core 实现，包含 DbContext、实体、服务、种子数据（Seeding/）
-│   └── PyraminxCube.Rbac.AspNetCore/         # ASP.NET Core 集成（授权处理器）
-├── Cache/                                     # 缓存抽象层
+├── RBAC/                                        # RBAC 积木块（权限域）
+│   ├── PyraminxCube.Rbac.Core/                 # 抽象与契约（接口、DTO、PasswordHasher）
+│   ├── PyraminxCube.Rbac.EntityFrameworkCore/  # EF Core 实现（DbContext、实体、服务、种子数据 Seeding/）
+│   └── PyraminxCube.Rbac.AspNetCore/           # 宿主集成（授权处理器、ICurrentUser、注册扩展）
+├── Cache/                                       # 缓存积木块
 │   ├── PyraminxCube.Cache.Abstractions/
 │   └── PyraminxCube.Cache.Redis/
-├── Repositories/                              # 数据访问层
-├── Models/                                    # 领域模型
-├── Extensions/                                # 扩展方法
-└── Common/Utilities/                          # 工具类
+├── Repositories/                                # 数据访问积木块（DbContext/多租户契约抽象）
+├── Models/                                      # 基础实体积木块（Models.Abstractions）
+├── Extensions/                                  # 通用扩展积木块（Extensions.Core）
+└── Common/PyraminxCube.Utils/                   # 工具积木块（连接串、分布式锁抽象、雪花 ID）
 ```
 
 ### 前端结构 (`src/frontend/`)
 
 预留目录，用于未来 Vue.js 前端应用。
 
-### 核心设计模式
+### RBAC 积木块设计模式
 
 - **RBAC 权限模型**：三层权限体系
   - API 权限：通过 `[ApiPermission]` 特性进行端点级别的访问控制
@@ -70,6 +90,9 @@ src/backend/
 - 覆盖：认证端点（登录/刷新/当前用户权限）、授权行为（无令牌 401 / 超管跳过校验 / 无权限 403）、权限缓存即时失效与代数防竞态、租户隔离、用户状态对权限的影响
 
 ### 文档参考
+
+- `docs/README.md` - 积木块总目录与组合指南（先看这个）
+- `docs/TECH_STACK.md` - 技术选型总纲（所有积木块与本文档保持一致）
 
 详细 RBAC 设计文档位于 `docs/RBAC/`：
 - `RBAC_Design.md` - 设计概览和原则

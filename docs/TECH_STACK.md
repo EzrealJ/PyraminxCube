@@ -1,7 +1,7 @@
 # PyraminxCube 技术选型总纲
 
-> 本文档定义 PyraminxCube（金字塔魔方）框架的整体技术决策。
-> 所有子模块的技术选型应与本文档保持一致。
+> PyraminxCube（金字塔魔法）是搭积木式的 .NET 组件包集合：每个功能域独立成包、可自由组合以快速搭建功能（见 [docs/README.md](./README.md) 积木块目录）。
+> 本文档定义**所有积木块共同遵守**的技术决策；某块积木的专属选型写在它自己的文档里（如 [docs/RBAC/](./RBAC/)）。
 
 ---
 
@@ -12,7 +12,7 @@
 │                           PyraminxCube 技术栈                           │
 ├─────────────────────────────────────────────────────────────────────────┤
 │  后端 (.NET)                                                            │
-│  ├─ 框架        │  .NET 10 + ASP.NET Core 8+                            │
+│  ├─ 框架        │  .NET 8 + ASP.NET Core（跟随 LTS 升级）               │
 │  ├─ ORM         │  EF Core 8 + Dapper                                   │
 │  ├─ 认证        │  JWT Bearer                                           │
 │  ├─ 缓存        │  MemoryCache + Redis (StackExchange.Redis)            │
@@ -40,12 +40,12 @@
 
 | 选择 | 版本 | 说明 |
 |------|------|------|
-| **.NET** | 10 | 目标运行时 |
-| **ASP.NET Core** | 8+ | Web 框架 |
+| **.NET** | 8 | 目标运行时（`src/backend/Project/project.props` 统一定义，LTS） |
+| **ASP.NET Core** | 8 | Web 框架 |
 
 **理由**：
-- .NET 10 是最新主版本，性能最优
-- ASP.NET Core 8+ 是 LTS 版本，稳定性好
+- .NET 8 是当前 LTS，各积木块统一目标框架，避免组合时 TFM 冲突
+- 后续随 LTS 升级（升级时改 `project.props` 一处即可）
 
 ---
 
@@ -215,46 +215,34 @@
 
 ---
 
-### 4.2 项目结构
+### 4.2 项目结构（积木块布局）
 
 ```
 src/
-├── backend/
-│   ├── Applications/
-│   │   └── PyraminxCube.Applications.WebApp/     # 入口项目
-│   ├── Common/                                    # 通用工具
-│   ├── Repositories/                              # 数据访问
-│   ├── Extensions/                                # 扩展方法
-│   ├── Modules/                                   # 功能模块
-│   │   └── RBAC/
-│   │       ├── PyraminxCube.Rbac.Core/
-│   │       ├── PyraminxCube.Rbac.EntityFrameworkCore/
-│   │       └── PyraminxCube.Rbac.AspNetCore/
-│   └── Cache/                                     # 缓存模块
-│       ├── PyraminxCube.Cache.Abstractions/
-│       └── PyraminxCube.Cache.Redis/
+├── backend/                                        # 每个顶层目录 = 一块积木
+│   ├── Applications/                               # 组合示例宿主（怎么拼积木的样板）
+│   │   ├── PyraminxCube.Applications.WebApp/
+│   │   └── PyraminxCube.Applications.WebApp.Tests/
+│   ├── RBAC/                                       # RBAC 积木块（三层切分的标准样板）
+│   │   ├── PyraminxCube.Rbac.Core/                 #   抽象与契约
+│   │   ├── PyraminxCube.Rbac.EntityFrameworkCore/  #   EF Core 实现
+│   │   └── PyraminxCube.Rbac.AspNetCore/           #   宿主集成
+│   ├── Cache/                                      # 缓存积木块
+│   │   ├── PyraminxCube.Cache.Abstractions/
+│   │   └── PyraminxCube.Cache.Redis/
+│   ├── Repositories/                               # 数据访问契约积木块
+│   ├── Models/                                     # 基础实体抽象积木块
+│   ├── Extensions/                                 # 通用扩展积木块
+│   ├── Common/PyraminxCube.Utils/                  # 工具积木块（锁/雪花ID/连接串）
+│   └── Project/project.props                       # 全部积木统一 TFM 与公共属性
 │
-└── frontend/
-    ├── src/
-    │   ├── api/                      # API 接口
-    │   ├── assets/                   # 静态资源
-    │   ├── components/               # 公共组件
-    │   ├── composables/              # 组合式函数
-    │   ├── directives/               # 自定义指令
-    │   ├── layouts/                  # 布局组件
-    │   ├── router/                   # 路由配置
-    │   ├── stores/                   # Pinia 状态
-    │   ├── utils/                    # 工具函数
-    │   └── views/                    # 页面组件
-    ├── index.html
-    ├── package.json
-    └── vite.config.ts
+└── frontend/                                       # 预留：前端积木（Vue 3 组合式）
 ```
 
 **说明**：
-- 后端按功能模块分包，模块内部采用分层结构
-- 前端按功能类型分包（api/components/views/stores 等）
-- 模块之间通过接口解耦
+- 后端按**积木块**分目录，块内复杂时再分 Core / 实现 / AspNetCore 三层
+- 块与块之间只依赖 Abstractions，宿主（Applications）负责拼装
+- 前端同样按积木化组织（api/components/views/stores 等功能分包）
 
 ---
 
@@ -346,33 +334,35 @@ src/
 
 ```
 docs/
-├── README.md                      # 项目介绍
-├── ARCHITECTURE.md                # 架构设计
-├── TECH_STACK.md                  # 技术选型（本文件）
-├── MODULES/
-│   ├── RBAC/
-│   │   ├── QuickStart.md          # 快速入门
-│   │   ├── Glossary.md            # 术语表
-│   │   ├── RBAC_Design.md         # 设计文档
-│   │   ├── Database_Design.md     # 数据库设计
-│   │   └── ...
-│   └── CACHE/
-│       └── ...
-└── DEPLOY.md                      # 部署文档
+├── README.md                      # 积木块总目录与组合指南（文档入口）
+├── TECH_STACK.md                  # 技术选型总纲（本文件，所有积木块遵守）
+└── RBAC/                          # RBAC 积木块专属文档
+    ├── README.md                  #   设计大纲（快速回顾）
+    ├── QuickStart.md              #   快速入门
+    ├── Glossary.md                #   术语表
+    ├── RBAC_Design.md             #   完整设计
+    ├── Database_Design.md         #   数据库设计
+    └── ...
 ```
+
+> 新积木块落地时：在 `docs/` 下建同名目录存放专属文档，并在 `docs/README.md` 的积木目录挂链接。
 
 ---
 
-## 9. 后续模块技术参考
+## 9. 后续积木块技术参考
 
-| 模块 | 推荐技术 |
-|------|---------|
-| **缓存** | MemoryCache / Redis |
-| **分布式锁** | RedLock + Redis |
-| **消息队列** | RabbitMQ / MassTransit |
-| **搜索** | Elasticsearch |
-| **对象存储** | MinIO / 阿里云 OSS |
-| **定时任务** | Quartz.NET / Hangfire |
+新积木块按此表选型，落地时在 `docs/README.md` 积木目录登记：
+
+| 积木块 | 推荐技术 | 现状 |
+|------|---------|------|
+| **缓存** | MemoryCache / Redis | ✅ 已有（Cache.*） |
+| **分布式锁** | RedLock + Redis | ✅ 已有（Utils 抽象 + Cache.Redis 实现） |
+| **ID 生成** | 雪花 ID | ✅ 已有（Utils.SnowflakeId） |
+| **消息队列** | RabbitMQ / MassTransit | 规划中 |
+| **搜索** | Elasticsearch | 规划中 |
+| **对象存储** | MinIO / 阿里云 OSS | 规划中 |
+| **定时任务** | Quartz.NET / Hangfire | 规划中 |
+| **操作/登录日志** | （审计域积木） | 规划中（RBAC 文档 §7 遗留） |
 
 ---
 
@@ -385,6 +375,8 @@ docs/
 | 2026-04-25 | 单体架构 | 简化部署，按需取用包 |
 | 2026-04-25 | JWT 认证 | 无状态，易扩展 |
 | 2026-04-25 | EF Core + Dapper | 生产力 + 性能兼顾 |
+| 2026-10-31 | 目标框架统一为 .NET 8（`project.props`） | 积木块组合时 TFM 必须一致；.NET 8 为当前 LTS（修正原文档与代码不符的 .NET 10 表述） |
+| 2026-10-31 | 项目定位明确为"搭积木式组件包集合" | RBAC 是第一块业务积木，不是项目全部；新功能优先独立成块（见 docs/README.md 开发约定） |
 
 ---
 
@@ -392,7 +384,6 @@ docs/
 
 | 文档 | 说明 |
 |------|------|
-| [README.md](./README.md) | 项目介绍 |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | 详细架构设计 |
-| [DEPLOY.md](./DEPLOY.md) | 部署指南 |
-| [docs/RBAC/](./RBAC/) | RBAC 模块文档 |
+| [docs/README.md](./README.md) | 积木块总目录与组合指南（文档入口） |
+| [docs/RBAC/](./RBAC/) | RBAC 积木块文档 |
+| [仓库 README](../README.md) | 项目介绍与快速拼装 |
