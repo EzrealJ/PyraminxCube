@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>点子库契约：点子服务接口与模型（积木块：Ideas）</Description>
+    </PropertyGroup>
+
+</Project>

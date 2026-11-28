@@ -59,7 +59,12 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Seeding
             ("rbac:data-dimensions:get-scope", "查看范围值详情", "/api/DataDimensions/scopes/{scopeId}", "GET"),
             ("rbac:data-dimensions:create-scope", "创建范围值", "/api/DataDimensions/{id}/scopes", "POST"),
             ("rbac:data-dimensions:update-scope", "更新范围值", "/api/DataDimensions/scopes/{scopeId}", "PUT"),
-            ("rbac:data-dimensions:delete-scope", "删除范围值", "/api/DataDimensions/scopes/{scopeId}", "DELETE")
+            ("rbac:data-dimensions:delete-scope", "删除范围值", "/api/DataDimensions/scopes/{scopeId}", "DELETE"),
+            ("rbac:ideas:list", "查询点子", "/api/Ideas", "GET"),
+            ("rbac:ideas:detail", "查看点子详情", "/api/Ideas/{id}", "GET"),
+            ("rbac:ideas:create", "创建点子", "/api/Ideas", "POST"),
+            ("rbac:ideas:update", "更新点子", "/api/Ideas/{id}", "PUT"),
+            ("rbac:ideas:delete", "删除点子", "/api/Ideas/{id}", "DELETE")
         ];
 
         /// <summary>

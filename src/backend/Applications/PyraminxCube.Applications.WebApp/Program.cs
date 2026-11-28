@@ -1,6 +1,8 @@
 using Microsoft.OpenApi.Models;
 using PyraminxCube.AuditLog.EntityFrameworkCore;
 using PyraminxCube.AuditLog.EntityFrameworkCore.Extensions;
+using PyraminxCube.Ideas.EntityFrameworkCore;
+using PyraminxCube.Ideas.EntityFrameworkCore.Extensions;
 using PyraminxCube.Rbac.AspNetCore.Extensions;
 using PyraminxCube.Rbac.EntityFrameworkCore;
 using PyraminxCube.Rbac.EntityFrameworkCore.Extensions;
@@ -61,6 +63,14 @@ builder.Services.AddAuditLogEntityFrameworkCore(options =>
         ?? "Data Source=auditlog.db";
 });
 
+// 配置点子库服务（独立 Ideas 库）
+builder.Services.AddIdeasEntityFrameworkCore(options =>
+{
+    options.DbType = IdeasDbType.Sqlite;
+    options.ConnectionString = builder.Configuration.GetConnectionString("IdeasDb")
+        ?? "Data Source=ideas.db";
+});
+
 // 配置 JWT 认证闭环（积木块 Web）：选项绑定、签名密钥启动校验、JwtBearer 配置与令牌签发服务
 builder.Services.AddWebJwtAuthentication(builder.Configuration, builder.Environment);
 
@@ -96,6 +106,9 @@ using (var scope = app.Services.CreateScope())
 
     var auditLogContext = scope.ServiceProvider.GetRequiredService<AuditLogDbContext>();
     await auditLogContext.Database.EnsureCreatedAsync();
+
+    var ideasContext = scope.ServiceProvider.GetRequiredService<IdeasDbContext>();
+    await ideasContext.Database.EnsureCreatedAsync();
 
     if (enableSeeding)
     {

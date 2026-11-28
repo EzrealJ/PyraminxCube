@@ -21,6 +21,12 @@ const router = createRouter({
           meta: { title: '首页' }
         },
         {
+          path: 'ideas',
+          name: 'Ideas',
+          component: () => import('@/views/ideas/index.vue'),
+          meta: { title: '点子库' }
+        },
+        {
           path: 'system/features',
           name: 'Features',
           component: () => import('@/views/system/features/index.vue'),

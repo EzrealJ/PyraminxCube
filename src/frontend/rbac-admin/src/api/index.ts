@@ -192,6 +192,30 @@ export const auditApi = {
   detail: (id: number) => http.get<never, AuditLogDetail>(`/AuditLogs/${id}`)
 }
 
+// ─── 点子库 ───
+
+export interface IdeaListItem {
+  id: number
+  title: string
+  tags?: string
+  status: number // 0 灵感 1 进行中 2 已实现 3 搁置
+  createTime: string
+  modifyTime: string
+}
+
+export interface IdeaDetail extends IdeaListItem {
+  content: string
+}
+
+export const ideaApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<never, { items: IdeaListItem[]; totalCount: number }>('/Ideas', { params }),
+  detail: (id: number) => http.get<never, IdeaDetail>(`/Ideas/${id}`),
+  create: (data: Record<string, unknown>) => http.post<never, { id: number }>('/Ideas', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/Ideas/${id}`, { id, ...data }),
+  remove: (id: number) => http.delete(`/Ideas/${id}`)
+}
+
 // ─── 数据维度（数据权限候选）───
 
 export const dimensionApi = {
