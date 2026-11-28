@@ -1,4 +1,6 @@
 using Microsoft.OpenApi.Models;
+using PyraminxCube.AuditLog.EntityFrameworkCore;
+using PyraminxCube.AuditLog.EntityFrameworkCore.Extensions;
 using PyraminxCube.Rbac.AspNetCore.Extensions;
 using PyraminxCube.Rbac.EntityFrameworkCore;
 using PyraminxCube.Rbac.EntityFrameworkCore.Extensions;
@@ -51,6 +53,14 @@ builder.Services.AddRbacEntityFrameworkCore(options =>
 // 配置 RBAC ASP.NET Core 服务（授权处理器、当前用户等）
 builder.Services.AddRbacAspNetCore();
 
+// 配置审计日志服务（独立 AuditLog 库）
+builder.Services.AddAuditLogEntityFrameworkCore(options =>
+{
+    options.DbType = AuditLogDbType.Sqlite;
+    options.ConnectionString = builder.Configuration.GetConnectionString("AuditLogDb")
+        ?? "Data Source=auditlog.db";
+});
+
 // 配置 JWT 认证闭环（积木块 Web）：选项绑定、签名密钥启动校验、JwtBearer 配置与令牌签发服务
 builder.Services.AddWebJwtAuthentication(builder.Configuration, builder.Environment);
 
@@ -83,6 +93,9 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<RbacDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
+
+    var auditLogContext = scope.ServiceProvider.GetRequiredService<AuditLogDbContext>();
+    await auditLogContext.Database.EnsureCreatedAsync();
 
     if (enableSeeding)
     {

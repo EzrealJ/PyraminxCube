@@ -40,7 +40,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Seeding
             ("rbac:roles:assign-api-permissions", "分配角色API权限", "/api/Roles/{id}/api-permissions", "PUT"),
             ("rbac:api-permissions:list", "获取API权限列表", "/api/ApiPermissions", "GET"),
             ("rbac:api-permissions:get-all", "获取全部API权限", "/api/ApiPermissions/all", "GET"),
-            ("rbac:permission-cache:refresh", "刷新权限缓存", "/api/PermissionCache/refresh", "POST")
+            ("rbac:permission-cache:refresh", "刷新权限缓存", "/api/PermissionCache/refresh", "POST"),
+            ("rbac:audit-logs:list", "查询操作日志", "/api/AuditLogs", "GET"),
+            ("rbac:audit-logs:detail", "查看操作日志详情", "/api/AuditLogs/{id}", "GET")
         ];
 
         /// <summary>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using PyraminxCube.AuditLog.Core.Services;
 using PyraminxCube.Web.Abstractions;
 using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models;
@@ -13,10 +14,12 @@ namespace PyraminxCube.Applications.WebApp.Controllers;
 public class UsersController : BaseController
 {
     private readonly IUserService _userService;
+    private readonly IOperationLogService _operationLogService;
 
-    public UsersController(IUserService userService)
+    public UsersController(IUserService userService, IOperationLogService operationLogService)
     {
         _userService = userService;
+        _operationLogService = operationLogService;
     }
 
     /// <summary>
@@ -55,6 +58,8 @@ public class UsersController : BaseController
     public async Task<ActionResult> Create([FromBody] CreateUserRequest request)
     {
         var userId = await _userService.CreateAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "USER", "CREATE", userId, request.Username,
+            afterData: new { request.Username, request.Email, request.Nickname, request.PhoneNumber, request.IsSuperAdmin, request.RoleIds });
         return Success(new { Id = userId }, "用户创建成功");
     }
 
@@ -71,6 +76,7 @@ public class UsersController : BaseController
         }
 
         await _userService.UpdateAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "USER", "UPDATE", id, request.Email, afterData: request);
         return Success("用户更新成功");
     }
 
@@ -82,6 +88,7 @@ public class UsersController : BaseController
     public async Task<ActionResult> Delete(long id)
     {
         await _userService.DeleteAsync(CurrentTenantId, id);
+        await WriteAuditAsync(_operationLogService, "USER", "DELETE", id);
         return Success("用户删除成功");
     }
 
@@ -93,6 +100,8 @@ public class UsersController : BaseController
     public async Task<ActionResult> ToggleStatus(long id)
     {
         var isEnabled = await _userService.ToggleStatusAsync(CurrentTenantId, id);
+        await WriteAuditAsync(_operationLogService, "USER", "TOGGLE_STATUS", id,
+            afterData: new { IsEnabled = isEnabled });
         return Success(new { IsEnabled = isEnabled }, isEnabled ? "用户已启用" : "用户已禁用");
     }
 
@@ -109,6 +118,8 @@ public class UsersController : BaseController
         }
 
         await _userService.ResetPasswordAsync(CurrentTenantId, request);
+        // 不记录新密码，仅记录操作事实
+        await WriteAuditAsync(_operationLogService, "USER", "RESET_PASSWORD", id, afterData: new { request.UserId });
         return Success("密码重置成功");
     }
 
@@ -125,6 +136,7 @@ public class UsersController : BaseController
         }
 
         await _userService.AssignRolesAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "USER", "ASSIGN_ROLES", id, afterData: new { request.RoleIds });
         return Success("角色分配成功");
     }
 

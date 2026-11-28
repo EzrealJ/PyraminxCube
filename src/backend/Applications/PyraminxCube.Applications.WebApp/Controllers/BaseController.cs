@@ -1,5 +1,10 @@
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PyraminxCube.AuditLog.Core.Models;
+using PyraminxCube.AuditLog.Core.Services;
 using PyraminxCube.Web.Abstractions;
 
 namespace PyraminxCube.Applications.WebApp.Controllers;
@@ -13,6 +18,50 @@ namespace PyraminxCube.Applications.WebApp.Controllers;
 [Authorize]
 public abstract class BaseController : ControllerBase
 {
+    private static readonly JsonSerializerOptions AuditJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    /// <summary>
+    /// 记录操作审计日志（调用方保证只在业务操作成功后调用；序列化等外围异常不影响业务响应）
+    /// </summary>
+    protected async Task WriteAuditAsync(
+        IOperationLogService logService,
+        string module,
+        string action,
+        long targetId,
+        string? targetName = null,
+        object? afterData = null,
+        object? beforeData = null)
+    {
+        try
+        {
+            await logService.LogAsync(new OperationLogEntry
+            {
+                UserId = long.TryParse(User.FindFirst(JwtClaimNames.UserId)?.Value, out var userId) ? userId : 0,
+                Username = User.FindFirst(JwtClaimNames.Username)?.Value ?? string.Empty,
+                Module = module,
+                Action = action,
+                TargetType = module,
+                TargetId = targetId,
+                TargetName = targetName,
+                BeforeData = SerializeAuditData(beforeData),
+                AfterData = SerializeAuditData(afterData),
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                UserAgent = Request.Headers.UserAgent.ToString()
+            }, CurrentTenantId);
+        }
+        catch
+        {
+            // 审计写入绝不应影响业务响应（服务内部已兜底，此处防序列化等外围异常）
+        }
+    }
+
+    private static string? SerializeAuditData(object? data)
+        => data == null ? null : JsonSerializer.Serialize(data, AuditJsonOptions);
+
     /// <summary>
     /// 返回成功响应
     /// </summary>

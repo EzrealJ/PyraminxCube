@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>审计日志契约：操作日志服务接口与模型（积木块：AuditLog）</Description>
+    </PropertyGroup>
+
+</Project>

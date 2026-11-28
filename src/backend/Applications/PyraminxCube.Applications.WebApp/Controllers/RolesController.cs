@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using PyraminxCube.AuditLog.Core.Services;
 using PyraminxCube.Web.Abstractions;
 using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models.Dto;
@@ -12,10 +13,12 @@ namespace PyraminxCube.Applications.WebApp.Controllers;
 public class RolesController : BaseController
 {
     private readonly IRoleService _roleService;
+    private readonly IOperationLogService _operationLogService;
 
-    public RolesController(IRoleService roleService)
+    public RolesController(IRoleService roleService, IOperationLogService operationLogService)
     {
         _roleService = roleService;
+        _operationLogService = operationLogService;
     }
 
     /// <summary>
@@ -74,6 +77,7 @@ public class RolesController : BaseController
     public async Task<ActionResult> Create([FromBody] CreateRoleRequest request)
     {
         var roleId = await _roleService.CreateAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "CREATE", roleId, request.RoleName, afterData: request);
         return Success(new { Id = roleId }, "角色创建成功");
     }
 
@@ -90,6 +94,7 @@ public class RolesController : BaseController
         }
 
         await _roleService.UpdateAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "UPDATE", id, request.RoleName, afterData: request);
         return Success("角色更新成功");
     }
 
@@ -107,6 +112,7 @@ public class RolesController : BaseController
         }
 
         await _roleService.DeleteAsync(CurrentTenantId, id);
+        await WriteAuditAsync(_operationLogService, "ROLE", "DELETE", id);
         return Success("角色删除成功");
     }
 
@@ -147,6 +153,7 @@ public class RolesController : BaseController
         }
 
         await _roleService.AssignApiPermissionsAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "ASSIGN_API_PERMISSIONS", id, afterData: request);
         return Success("API 权限分配成功");
     }
 
@@ -178,6 +185,7 @@ public class RolesController : BaseController
         }
 
         await _roleService.AssignFeaturePermissionsAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "ASSIGN_FEATURE_PERMISSIONS", id, afterData: request);
         return Success("功能权限分配成功");
     }
 
@@ -209,6 +217,7 @@ public class RolesController : BaseController
         }
 
         await _roleService.AssignDataScopesAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "ASSIGN_DATA_SCOPES", id, afterData: request);
         return Success("数据权限分配成功");
     }
 
@@ -227,6 +236,7 @@ public class RolesController : BaseController
         }
 
         var newRoleId = await _roleService.CopyAsync(CurrentTenantId, request);
+        await WriteAuditAsync(_operationLogService, "ROLE", "COPY", newRoleId, request.NewRoleName, afterData: new { request.SourceRoleId });
         return Success(new { Id = newRoleId }, "角色复制成功");
     }
 
