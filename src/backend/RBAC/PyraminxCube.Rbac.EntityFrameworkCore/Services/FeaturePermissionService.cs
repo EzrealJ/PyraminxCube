@@ -41,23 +41,41 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 query = query.Where(f => f.Status == 1 && !f.IsHidden);
             }
 
-            var features = await query
+            var rows = await query
                 .OrderBy(f => f.SortOrder)
                 .ThenBy(f => f.FeatureName)
-                .Select(f => new FeaturePermissionTreeNode
+                .Select(f => new
                 {
-                    Id = f.Id,
-                    FeatureCode = f.FeatureCode,
-                    FeatureName = f.FeatureName,
-                    FeatureType = f.FeatureType,
-                    Path = f.Path,
-                    Icon = f.Icon,
-                    Component = f.Component,
-                    IsHidden = f.IsHidden,
-                    SortOrder = f.SortOrder,
-                    Status = f.Status
+                    f.Id,
+                    f.FeatureCode,
+                    f.FeatureName,
+                    f.FeatureType,
+                    f.ParentCode,
+                    f.Path,
+                    f.Icon,
+                    f.Component,
+                    f.IsHidden,
+                    f.SortOrder,
+                    f.Status
                 })
                 .ToListAsync(cancellationToken);
+
+            // ParentCode → ParentId（父节点可能因 enabledOnly 被过滤，此时节点回退为根）
+            var codeToId = rows.ToDictionary(r => r.FeatureCode, r => r.Id);
+            var features = rows.Select(r => new FeaturePermissionTreeNode
+            {
+                Id = r.Id,
+                FeatureCode = r.FeatureCode,
+                FeatureName = r.FeatureName,
+                FeatureType = r.FeatureType,
+                ParentId = r.ParentCode != null ? codeToId.GetValueOrDefault(r.ParentCode) : null,
+                Path = r.Path,
+                Icon = r.Icon,
+                Component = r.Component,
+                IsHidden = r.IsHidden,
+                SortOrder = r.SortOrder,
+                Status = r.Status
+            }).ToList();
 
             // 获取所有功能按钮关联的API
             var featureApiMappings = await _dbContext.FeatureApiMappings
@@ -520,20 +538,25 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
         /// <summary>
         /// 构建树形结构
         /// </summary>
-        private List<FeaturePermissionTreeNode> BuildTree(List<FeaturePermissionTreeNode> features)
+        private static List<FeaturePermissionTreeNode> BuildTree(List<FeaturePermissionTreeNode> features)
         {
-            // 获取所有 ParentCode 映射
-            var codeToFeature = features.ToDictionary(f => f.FeatureCode);
-            var featureCodes = features.Select(f => f.FeatureCode).ToList();
+            // 入参已按 SortOrder 排序；父级被过滤的孤儿节点回退为根，保证不丢节点
+            var byId = features.ToDictionary(f => f.Id);
+            var roots = new List<FeaturePermissionTreeNode>();
 
-            // 需要从数据库获取 ParentCode
-            // 这里简化处理，使用 ParentId 方式构建
-            var result = new List<FeaturePermissionTreeNode>();
+            foreach (var feature in features)
+            {
+                if (feature.ParentId.HasValue && byId.TryGetValue(feature.ParentId.Value, out var parent))
+                {
+                    parent.Children.Add(feature);
+                }
+                else
+                {
+                    roots.Add(feature);
+                }
+            }
 
-            // 找出根节点（没有 ParentCode 或 ParentCode 为空的）
-            // 由于我们使用 ParentCode 而不是 ParentId，需要额外查询
-            // 暂时返回平铺结构，树形结构需要改进
-            return features;
+            return roots;
         }
 
         /// <summary>

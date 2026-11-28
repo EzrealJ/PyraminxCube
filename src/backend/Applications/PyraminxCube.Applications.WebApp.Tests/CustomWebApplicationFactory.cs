@@ -25,9 +25,20 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         "DataSource=file:rbac-test-" + Guid.NewGuid() + ";Mode=Memory;Cache=Shared";
 
     /// <summary>
+    /// 审计日志内存库连接串（与 RBAC 库同理，独立隔离）
+    /// </summary>
+    private readonly string _auditConnectionString =
+        "DataSource=file:auditlog-test-" + Guid.NewGuid() + ";Mode=Memory;Cache=Shared";
+
+    /// <summary>
     /// 维持共享内存库生存期的常开连接
     /// </summary>
     private SqliteConnection? _keepAliveConnection;
+
+    /// <summary>
+    /// 维持审计日志内存库生存期的常开连接
+    /// </summary>
+    private SqliteConnection? _auditKeepAliveConnection;
 
     /// <summary>
     /// 配置测试宿主：Development 环境 + 清空并重设内存配置（数据库连接串与 JWT 参数均为确定值）
@@ -41,6 +52,7 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // IApplicationBuilder 级别的 ConfigureAppConfiguration 覆盖来不及时序；
         // UseSetting 走宿主级配置，在 CreateBuilder 内部即合入最终配置树，可保证覆盖生效。
         builder.UseSetting("ConnectionStrings:RbacDb", _connectionString);
+        builder.UseSetting("ConnectionStrings:AuditLogDb", _auditConnectionString);
         builder.UseSetting("Authentication:Jwt:Secret", JwtSecret);
         builder.UseSetting("Authentication:Jwt:Issuer", "PyraminxCube");
         builder.UseSetting("Authentication:Jwt:Audience", "PyraminxCube.WebApp");
@@ -50,6 +62,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // 共享内存库必须始终保持至少一条打开的连接，否则最后一条连接断开时库会被销毁
         _keepAliveConnection = new SqliteConnection(_connectionString);
         _keepAliveConnection.Open();
+        _auditKeepAliveConnection = new SqliteConnection(_auditConnectionString);
+        _auditKeepAliveConnection.Open();
     }
 
     /// <summary>
@@ -61,6 +75,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         {
             _keepAliveConnection?.Dispose();
             _keepAliveConnection = null;
+            _auditKeepAliveConnection?.Dispose();
+            _auditKeepAliveConnection = null;
         }
 
         base.Dispose(disposing);
