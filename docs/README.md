@@ -70,6 +70,7 @@ builder.Services.AddRbacAspNetCore();
 | [RBAC/](./RBAC/) | RBAC 积木块：快速入门、设计大纲、数据库设计、术语表等 8 篇 |
 | [workflow/deliverables.md](./workflow/deliverables.md) | 任务交付物流水线：spec/changes/plan 规则与模板（**动代码前必读**） |
 | [work/](./work/) | 任务工作区：按 `YYYYMMDD-<任务目标>/` 归档 changes/plan 台账 |
+| [archive/](./archive/) | 历史归档：已废弃路线的设计文档（仅参考思路，不搬代码，入口见 [archive/2026-05-legacy-designs/](./archive/2026-05-legacy-designs/)） |
 
 ## 五、登记册：文档基准与回流
 
