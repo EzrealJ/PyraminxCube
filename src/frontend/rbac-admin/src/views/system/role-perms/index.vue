@@ -5,8 +5,7 @@
         <a-spin :spinning="rolesLoading">
           <a-menu v-model:selected-keys="selectedRoleKeys" mode="inline" @click="onSelectRole">
             <a-menu-item v-for="r in roles" :key="r.id">
-              <span>{{ r.roleName }}</span>
-              <span class="role-code">{{ r.roleCode }}</span>
+              <span>{{ r.roleName }}<span class="item-code">（{{ r.roleCode }}）</span></span>
             </a-menu-item>
           </a-menu>
         </a-spin>
@@ -311,8 +310,7 @@ function methodColor(method: string) {
 </script>
 
 <style scoped>
-.role-code {
-  display: block;
+.item-code {
   font-size: 12px;
   color: #999;
 }

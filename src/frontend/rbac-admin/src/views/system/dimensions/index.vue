@@ -9,8 +9,7 @@
         <a-spin :spinning="dimLoading">
           <a-menu v-model:selected-keys="selectedDimKeys" mode="inline" @click="onSelectDim">
             <a-menu-item v-for="d in dims" :key="d.id">
-              <span>{{ d.dimensionName }}</span>
-              <span class="dim-code">{{ d.dimensionCode }}</span>
+              <span>{{ d.dimensionName }}<span class="item-code">（{{ d.dimensionCode }}）</span></span>
             </a-menu-item>
           </a-menu>
           <a-empty v-if="!dims.length && !dimLoading" description="暂无维度" />
@@ -246,8 +245,7 @@ async function onDeleteScope(scopeId: number) {
 </script>
 
 <style scoped>
-.dim-code {
-  display: block;
+.item-code {
   font-size: 12px;
   color: #999;
 }
