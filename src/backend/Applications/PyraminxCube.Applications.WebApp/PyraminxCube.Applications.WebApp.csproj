@@ -6,13 +6,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\RBAC\PyraminxCube.Rbac.AspNetCore\PyraminxCube.Rbac.AspNetCore.csproj" />
     <ProjectReference Include="..\..\RBAC\PyraminxCube.Rbac.EntityFrameworkCore\PyraminxCube.Rbac.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\Web\PyraminxCube.Web.Abstractions\PyraminxCube.Web.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Web\PyraminxCube.Web.AspNetCore\PyraminxCube.Web.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

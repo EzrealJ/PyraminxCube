@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using PyraminxCube.Rbac.Core.Abstractions;
+using PyraminxCube.Web.Abstractions;
 
 namespace PyraminxCube.Rbac.AspNetCore
 {
@@ -27,7 +28,7 @@ namespace PyraminxCube.Rbac.AspNetCore
             {
                 var userIdClaim = Principal?.FindFirst(ClaimTypes.NameIdentifier)
                     ?? Principal?.FindFirst("sub")
-                    ?? Principal?.FindFirst("user_id");
+                    ?? Principal?.FindFirst(JwtClaimNames.UserId);
 
                 if (userIdClaim != null && long.TryParse(userIdClaim.Value, out var userId))
                 {
@@ -41,7 +42,7 @@ namespace PyraminxCube.Rbac.AspNetCore
         {
             get
             {
-                var tenantIdClaim = Principal?.FindFirst("tenant_id")
+                var tenantIdClaim = Principal?.FindFirst(JwtClaimNames.TenantId)
                     ?? Principal?.FindFirst("tid");
 
                 if (tenantIdClaim != null && long.TryParse(tenantIdClaim.Value, out var tenantId))
@@ -59,7 +60,7 @@ namespace PyraminxCube.Rbac.AspNetCore
             {
                 return Principal?.FindFirst(ClaimTypes.Name)?.Value
                     ?? Principal?.FindFirst("name")?.Value
-                    ?? Principal?.FindFirst("username")?.Value;
+                    ?? Principal?.FindFirst(JwtClaimNames.Username)?.Value;
             }
         }
 
@@ -67,7 +68,7 @@ namespace PyraminxCube.Rbac.AspNetCore
         {
             get
             {
-                var superAdminClaim = Principal?.FindFirst("is_super_admin")
+                var superAdminClaim = Principal?.FindFirst(JwtClaimNames.IsSuperAdmin)
                     ?? Principal?.FindFirst("super_admin");
 
                 if (superAdminClaim != null)
@@ -85,7 +86,7 @@ namespace PyraminxCube.Rbac.AspNetCore
         {
             get
             {
-                var roleIdsClaim = Principal?.FindFirst("role_ids");
+                var roleIdsClaim = Principal?.FindFirst(JwtClaimNames.RoleIds);
                 if (roleIdsClaim != null && !string.IsNullOrEmpty(roleIdsClaim.Value))
                 {
                     return roleIdsClaim.Value

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>统一 API 响应、分页契约、业务异常与 JWT claims 契约常量（积木块：Web）</Description>
+    </PropertyGroup>
+
+</Project>

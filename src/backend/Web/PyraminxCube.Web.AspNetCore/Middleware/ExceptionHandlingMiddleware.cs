@@ -1,8 +1,12 @@
 using System.Net;
+using System.Text.Encodings.Web;
 using System.Text.Json;
-using PyraminxCube.Applications.WebApp.Common;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using PyraminxCube.Web.Abstractions;
 
-namespace PyraminxCube.Applications.WebApp.Middleware;
+namespace PyraminxCube.Web.AspNetCore.Middleware;
 
 /// <summary>
 /// 全局异常处理中间件
@@ -54,7 +58,9 @@ public class ExceptionHandlingMiddleware
         var apiResponse = ApiResponse.Fail(message, errorCode);
         var options = new JsonSerializerOptions
         {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            // 中文等非 ASCII 字符直接输出 UTF-8，避免 \uXXXX 转义影响日志与前端可读性
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 
         await response.WriteAsync(JsonSerializer.Serialize(apiResponse, options));

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Web.Abstractions;
 using PyraminxCube.Rbac.AspNetCore.Authorization;
 using PyraminxCube.Rbac.Core.Models;
 using PyraminxCube.Rbac.Core.Models.Dto;

@@ -9,6 +9,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Web\PyraminxCube.Web.Abstractions\PyraminxCube.Web.Abstractions.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\PyraminxCube.Rbac.Core\PyraminxCube.Rbac.Core.csproj" />
     </ItemGroup>
 

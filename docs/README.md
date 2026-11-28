@@ -16,6 +16,7 @@
 | 通用扩展 | `PyraminxCube.Extensions.Core` | 待补 | `ArgumentCheck` 参数校验、字符串扩展 |
 | 工具集 | `PyraminxCube.Utils` | 待补 | 连接串解析 `IConnectionStringResolver`、分布式锁抽象 `IDistributedLock`、雪花 ID `SnowflakeIdGenerator` |
 | 缓存 | `PyraminxCube.Cache.Abstractions` / `.Redis` | 待补 | 分布式缓存与键规范化抽象 + Redis 实现（含 Redis 分布式锁实现） |
+| Web 公共能力 | `PyraminxCube.Web.Abstractions` / `.AspNetCore` | 待补 | 统一响应/分页契约、JWT 认证闭环（`AddWebJwtAuthentication`）、全局异常中间件；JWT claims 契约的单一事实来源 |
 
 ### 业务积木
 
@@ -84,6 +85,7 @@ builder.Services.AddRbacAspNetCore();
 | Utils | 待补 | 未建档 |
 | Cache（.Abstractions / .Redis） | 待补 | 未建档 |
 | **RBAC** | [RBAC/](./RBAC/)（8 篇） | `dd11f6a`（2026-10-31） |
+| Web | 待补 | 未建档（2026-11-28 抽块新增，见 [work/20261128-Web公共能力抽块/](./work/20261128-Web公共能力抽块/)） |
 
 任务完结时（流程见 [workflow/deliverables.md](./workflow/deliverables.md) §完结回流）：若 changes 含形态类变更（新增能力 / 接口形态变化），更新对应块文档并**刷新基准 commit**；未回流的 changes 行即为该块的"文档欠账"。
 

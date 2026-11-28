@@ -1,4 +1,4 @@
-namespace PyraminxCube.Applications.WebApp.Common;
+namespace PyraminxCube.Web.Abstractions;
 
 /// <summary>
 /// 分页响应数据

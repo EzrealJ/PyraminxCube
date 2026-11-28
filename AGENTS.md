@@ -4,7 +4,7 @@
 
 ## 项目定位
 
-**PyraminxCube** —— 搭积木式的 .NET 8 组件包集合：每个功能域独立成包（积木块）、独立演进、按需取用；块间只依赖 Abstractions，通过组合搭建完整应用。RBAC 只是第一块完整业务积木，不是项目全部。
+**PyraminxCube** —— 搭积木式的 .NET 10 组件包集合：每个功能域独立成包（积木块）、独立演进、按需取用；块间只依赖 Abstractions，通过组合搭建完整应用。RBAC 只是第一块完整业务积木，不是项目全部。
 
 方向铁律：**新功能优先做成独立积木块，而不是往现有块里堆代码。**
 
@@ -28,9 +28,10 @@
 | Utils | `Common/PyraminxCube.Utils/` | 连接串解析、IDistributedLock 抽象、雪花 ID |
 | Extensions.Core | `Extensions/` | ArgumentCheck 参数校验、字符串扩展 |
 | RBAC（Core/EFCore/AspNetCore） | `RBAC/` | 三层权限 + 多租户 + 软删除 + 种子数据 |
+| Web（Abstractions/AspNetCore） | `Web/` | 统一响应/分页契约、JWT 认证闭环（AddWebJwtAuthentication）、全局异常中间件、claims 契约常量 |
 | WebApp（示例宿主 + Tests） | `Applications/` | 组合示例；集成测试即组合验收标准 |
 
-三层切分约定：`Xxx.Core`（契约，零基础设施依赖）→ `Xxx.EntityFrameworkCore` / `Xxx.Redis`（实现）→ `Xxx.AspNetCore`（宿主集成）。统一响应、JWT 认证、全局异常目前**长在 WebApp 宿主里，尚未成块**，改动它们时注意这是待抽块能力。
+三层切分约定：`Xxx.Core`（契约，零基础设施依赖）→ `Xxx.EntityFrameworkCore` / `Xxx.Redis`（实现）→ `Xxx.AspNetCore`（宿主集成）。JWT 签发与 ICurrentUser 解析的 claims 契约统一在 `Web.Abstractions.JwtClaimNames`，两端不得各自写字面量。
 
 ## 硬规则
 
@@ -50,7 +51,7 @@
 | 新增积木块 | [docs/README.md](docs/README.md) §三 开发约定 + [docs/TECH_STACK.md](docs/TECH_STACK.md) 选型总纲 |
 | 任务立项 / 写 changes / plan | [docs/workflow/deliverables.md](docs/workflow/deliverables.md) + [docs/workflow/templates/](docs/workflow/templates/) |
 | 改 RBAC 块 | [docs/RBAC/RBAC_Design.md](docs/RBAC/RBAC_Design.md)；涉及实现细节再看 CSharp_Implementation.md / Database_Design.md |
-| 认证 / JWT / 统一响应 / 异常处理 | WebApp 的 `Auth/`、`Common/`、`Middleware/`（宿主内能力，暂无成块文档） |
+| 认证 / JWT / 统一响应 / 异常处理 | Web 块：契约在 `Web/PyraminxCube.Web.Abstractions/`，实现在 `Web/PyraminxCube.Web.AspNetCore/` |
 | 加 / 升级 NuGet 依赖 | `src/backend/Directory.Packages.props`（EF Core 全家统一补丁版本） |
 | 打包 / 发版 | `src/backend/Directory.Build.props`（版本号 0.1.0 起步）+ CI pack job |
 | 组合示例怎么拼 | [docs/README.md](docs/README.md) §二 |

@@ -6,9 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using PyraminxCube.Applications.WebApp.Auth;
-using PyraminxCube.Applications.WebApp.Common;
 using PyraminxCube.Rbac.Core.Abstractions;
 using PyraminxCube.Rbac.Core.Services;
+using PyraminxCube.Web.Abstractions;
+using PyraminxCube.Web.AspNetCore.Auth;
 
 namespace PyraminxCube.Applications.WebApp.Controllers;
 
@@ -108,13 +109,13 @@ public class AuthController : BaseController
         }
 
         // 必须是 refresh 类型令牌（access 令牌不能用于刷新）
-        if (principal.FindFirst("token_type")?.Value != JwtTokenService.TokenTypeRefresh)
+        if (principal.FindFirst(JwtClaimNames.TokenType)?.Value != JwtTokenTypes.Refresh)
         {
             return Unauthorized(ApiResponse.Fail("刷新令牌无效"));
         }
 
-        var userIdClaim = principal.FindFirst("user_id")?.Value;
-        var tenantIdClaim = principal.FindFirst("tenant_id")?.Value;
+        var userIdClaim = principal.FindFirst(JwtClaimNames.UserId)?.Value;
+        var tenantIdClaim = principal.FindFirst(JwtClaimNames.TenantId)?.Value;
 
         if (userIdClaim == null || tenantIdClaim == null
             || !long.TryParse(userIdClaim, out var userId)

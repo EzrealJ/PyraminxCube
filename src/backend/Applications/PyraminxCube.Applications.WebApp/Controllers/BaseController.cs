@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PyraminxCube.Applications.WebApp.Common;
+using PyraminxCube.Web.Abstractions;
 
 namespace PyraminxCube.Applications.WebApp.Controllers;
 

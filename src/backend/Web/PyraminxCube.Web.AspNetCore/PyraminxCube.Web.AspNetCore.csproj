@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>JWT 认证闭环与全局异常处理的 ASP.NET Core 集成：AddWebJwtAuthentication()、UseExceptionHandling()（积木块：Web）</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\PyraminxCube.Web.Abstractions\PyraminxCube.Web.Abstractions.csproj" />
+    </ItemGroup>
+
+</Project>

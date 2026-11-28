@@ -1,4 +1,4 @@
-namespace PyraminxCube.Applications.WebApp.Common;
+namespace PyraminxCube.Web.Abstractions;
 
 /// <summary>
 /// 已认证但无权访问目标资源时抛出（如 X-Tenant-Id 与令牌租户不一致的跨租户访问），

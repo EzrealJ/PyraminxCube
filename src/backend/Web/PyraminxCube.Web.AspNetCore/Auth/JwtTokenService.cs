@@ -3,25 +3,17 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using PyraminxCube.Web.Abstractions;
 
-namespace PyraminxCube.Applications.WebApp.Auth;
+namespace PyraminxCube.Web.AspNetCore.Auth;
 
 /// <summary>
 /// JWT 令牌签发服务
-/// 签发 access / refresh 两种令牌，claims 契约与 HttpContextCurrentUser 的解析保持一致
+/// 签发 access / refresh 两种令牌，claims 契约由 <see cref="JwtClaimNames"/> 定义，
+/// 与解析端（如 RBAC 的 HttpContextCurrentUser）保持一致
 /// </summary>
 public class JwtTokenService
 {
-    /// <summary>
-    /// 访问令牌类型
-    /// </summary>
-    public const string TokenTypeAccess = "access";
-
-    /// <summary>
-    /// 刷新令牌类型
-    /// </summary>
-    public const string TokenTypeRefresh = "refresh";
-
     private readonly JwtOptions _options;
 
     public JwtTokenService(IOptions<JwtOptions> options)
@@ -46,7 +38,7 @@ public class JwtTokenService
             username,
             isSuperAdmin,
             roleIds,
-            TokenTypeAccess,
+            JwtTokenTypes.Access,
             TimeSpan.FromMinutes(_options.AccessTokenExpiresMinutes));
 
         var refreshToken = GenerateToken(
@@ -55,7 +47,7 @@ public class JwtTokenService
             username,
             isSuperAdmin,
             roleIds,
-            TokenTypeRefresh,
+            JwtTokenTypes.Refresh,
             TimeSpan.FromDays(_options.RefreshTokenExpiresDays));
 
         return new TokenPair
@@ -82,17 +74,17 @@ public class JwtTokenService
 
         var claims = new List<Claim>
         {
-            new("user_id", userId.ToString()),
-            new("tenant_id", tenantId.ToString()),
-            new("username", username),
-            new("is_super_admin", isSuperAdmin ? "true" : "false"),
-            new("token_type", tokenType)
+            new(JwtClaimNames.UserId, userId.ToString()),
+            new(JwtClaimNames.TenantId, tenantId.ToString()),
+            new(JwtClaimNames.Username, username),
+            new(JwtClaimNames.IsSuperAdmin, isSuperAdmin ? "true" : "false"),
+            new(JwtClaimNames.TokenType, tokenType)
         };
 
         // 无角色时省略 role_ids claim
         if (roleIds.Count > 0)
         {
-            claims.Add(new Claim("role_ids", string.Join(",", roleIds)));
+            claims.Add(new Claim(JwtClaimNames.RoleIds, string.Join(",", roleIds)));
         }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Secret));

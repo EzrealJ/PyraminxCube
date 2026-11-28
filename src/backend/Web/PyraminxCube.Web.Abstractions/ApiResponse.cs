@@ -1,4 +1,4 @@
-namespace PyraminxCube.Applications.WebApp.Common;
+namespace PyraminxCube.Web.Abstractions;
 
 /// <summary>
 /// 统一 API 响应格式

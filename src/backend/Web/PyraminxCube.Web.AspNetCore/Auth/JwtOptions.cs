@@ -1,4 +1,4 @@
-namespace PyraminxCube.Applications.WebApp.Auth;
+namespace PyraminxCube.Web.AspNetCore.Auth;
 
 /// <summary>
 /// JWT 认证配置选项（对应 appsettings.json 的 Authentication:Jwt 节点）

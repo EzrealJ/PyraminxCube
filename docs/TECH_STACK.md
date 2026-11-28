@@ -12,8 +12,8 @@
 │                           PyraminxCube 技术栈                           │
 ├─────────────────────────────────────────────────────────────────────────┤
 │  后端 (.NET)                                                            │
-│  ├─ 框架        │  .NET 8 + ASP.NET Core（跟随 LTS 升级）               │
-│  ├─ ORM         │  EF Core 8 + Dapper                                   │
+│  ├─ 框架        │  .NET 10 + ASP.NET Core（跟随 LTS 升级）              │
+│  ├─ ORM         │  EF Core 10 + Dapper                                  │
 │  ├─ 认证        │  JWT Bearer                                           │
 │  ├─ 缓存        │  MemoryCache + Redis (StackExchange.Redis)            │
 │  ├─ 日志        │  Microsoft.Extensions.Logging + Serilog               │
@@ -40,12 +40,12 @@
 
 | 选择 | 版本 | 说明 |
 |------|------|------|
-| **.NET** | 8 | 目标运行时（`src/backend/Project/project.props` 统一定义，LTS） |
-| **ASP.NET Core** | 8 | Web 框架 |
+| **.NET** | 10 | 目标运行时（`src/backend/Directory.Build.props` 统一定义，LTS） |
+| **ASP.NET Core** | 10 | Web 框架 |
 
 **理由**：
-- .NET 8 是当前 LTS，各积木块统一目标框架，避免组合时 TFM 冲突
-- 后续随 LTS 升级（升级时改 `project.props` 一处即可）
+- .NET 10 是当前 LTS，各积木块统一目标框架，避免组合时 TFM 冲突
+- 后续随 LTS 升级（升级时改 `Directory.Build.props` 一处即可）
 
 ---
 
@@ -377,6 +377,7 @@ docs/
 | 2026-04-25 | EF Core + Dapper | 生产力 + 性能兼顾 |
 | 2026-10-31 | 目标框架统一为 .NET 8（`project.props`） | 积木块组合时 TFM 必须一致；.NET 8 为当前 LTS（修正原文档与代码不符的 .NET 10 表述） |
 | 2026-10-31 | 项目定位明确为"搭积木式组件包集合" | RBAC 是第一块业务积木，不是项目全部；新功能优先独立成块（见 docs/README.md 开发约定） |
+| 2026-11-28 | 目标框架升级为 .NET 10（`Directory.Build.props`）；MySQL provider 由 Pomelo 更换为 Oracle 官方 MySql.EntityFrameworkCore | .NET 10 为当前 LTS；Pomelo 未跟进 EF Core 10，Oracle 官方 provider 版本对齐（MySqlVersion 配置随之废弃） |
 
 ---
 
