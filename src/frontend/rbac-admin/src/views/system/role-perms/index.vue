@@ -55,7 +55,7 @@
                 :tree-data="featureTree"
                 checkable
                 default-expand-all
-                :field-names="{ children: 'children', label: 'featureName', value: 'id' }"
+                :field-names="{ children: 'children', title: 'featureName', key: 'id' }"
               />
               <a-empty v-else description="暂无菜单数据，请先在菜单管理中建立" />
             </a-spin>
