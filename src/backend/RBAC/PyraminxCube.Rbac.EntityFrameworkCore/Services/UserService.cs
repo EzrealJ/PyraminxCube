@@ -518,6 +518,24 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 return permissions;
             }
 
+            // 超管直通（与授权链路 ApiPermissionHandler 的超管语义一致）：
+            // 授予全部启用的 API 权限与功能权限，不依赖角色分配记录
+            var isSuperAdmin = await _dbContext.Users
+                .AnyAsync(u => u.Id == userId && u.TenantId == tenantId && u.Status == 1 && u.IsSuperAdmin,
+                    cancellationToken);
+            if (isSuperAdmin)
+            {
+                permissions.ApiPermissions = [.. await _dbContext.ApiPermissions
+                    .Select(ap => ap.ApiCode)
+                    .ToListAsync(cancellationToken)];
+                permissions.FeaturePermissions = [.. await _dbContext.FeaturePermissions
+                    .Where(f => f.Status == 1)
+                    .Select(fp => fp.FeatureCode)
+                    .ToListAsync(cancellationToken)];
+                // 数据范围执行侧对超管直通，此处无需配置记录
+                return permissions;
+            }
+
             // 获取用户的所有角色ID
             var roleIds = await _dbContext.UserRoles
                 .Where(ur => ur.UserId == userId && ur.TenantId == tenantId)
