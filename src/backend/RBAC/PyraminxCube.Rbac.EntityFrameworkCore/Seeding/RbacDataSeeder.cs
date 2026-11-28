@@ -47,7 +47,19 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Seeding
             ("rbac:api-permissions:get-all", "获取全部API权限", "/api/ApiPermissions/all", "GET"),
             ("rbac:permission-cache:refresh", "刷新权限缓存", "/api/PermissionCache/refresh", "POST"),
             ("rbac:audit-logs:list", "查询操作日志", "/api/AuditLogs", "GET"),
-            ("rbac:audit-logs:detail", "查看操作日志详情", "/api/AuditLogs/{id}", "GET")
+            ("rbac:audit-logs:detail", "查看操作日志详情", "/api/AuditLogs/{id}", "GET"),
+            ("rbac:data-dimensions:list", "获取数据维度列表", "/api/DataDimensions", "GET"),
+            ("rbac:data-dimensions:get-all", "获取全部数据维度", "/api/DataDimensions/all", "GET"),
+            ("rbac:data-dimensions:detail", "查看数据维度详情", "/api/DataDimensions/{id}", "GET"),
+            ("rbac:data-dimensions:create", "创建数据维度", "/api/DataDimensions", "POST"),
+            ("rbac:data-dimensions:update", "更新数据维度", "/api/DataDimensions/{id}", "PUT"),
+            ("rbac:data-dimensions:delete", "删除数据维度", "/api/DataDimensions/{id}", "DELETE"),
+            ("rbac:data-dimensions:check-deletable", "检查数据维度可删性", "/api/DataDimensions/{id}/deletable", "GET"),
+            ("rbac:data-dimensions:get-scopes", "查看维度范围值", "/api/DataDimensions/{id}/scopes", "GET"),
+            ("rbac:data-dimensions:get-scope", "查看范围值详情", "/api/DataDimensions/scopes/{scopeId}", "GET"),
+            ("rbac:data-dimensions:create-scope", "创建范围值", "/api/DataDimensions/{id}/scopes", "POST"),
+            ("rbac:data-dimensions:update-scope", "更新范围值", "/api/DataDimensions/scopes/{scopeId}", "PUT"),
+            ("rbac:data-dimensions:delete-scope", "删除范围值", "/api/DataDimensions/scopes/{scopeId}", "DELETE")
         ];
 
         /// <summary>

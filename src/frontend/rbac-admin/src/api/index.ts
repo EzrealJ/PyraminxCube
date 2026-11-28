@@ -153,6 +153,7 @@ export interface DataDimensionItem {
   dimensionCode: string
   dimensionName: string
   description?: string
+  sortOrder?: number
 }
 
 export interface RoleDataScope {
@@ -165,7 +166,9 @@ export interface RoleDataScope {
 
 export interface DataScopeItem {
   id: number
+  scopeCode?: string
   scopeName: string
+  parentId?: number | null
 }
 
 export const rolePermApi = {
@@ -194,6 +197,15 @@ export const auditApi = {
 export const dimensionApi = {
   list: (params: Record<string, unknown>) =>
     http.get<never, { items: DataDimensionItem[]; totalCount: number }>('/DataDimensions', { params }),
-  scopes: (dimensionId: number) =>
-    http.get<never, DataScopeItem[]>(`/DataDimensions/${dimensionId}/scopes`)
+  create: (data: Record<string, unknown>) => http.post<never, { id: number }>('/DataDimensions', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/DataDimensions/${id}`, { id, ...data }),
+  remove: (id: number) => http.delete(`/DataDimensions/${id}`),
+  scopes: (dimensionId: number, params?: Record<string, unknown>) =>
+    http.get<never, { items: DataScopeItem[]; totalCount: number }>(
+      `/DataDimensions/${dimensionId}/scopes`, { params }),
+  createScope: (dimensionId: number, data: Record<string, unknown>) =>
+    http.post(`/DataDimensions/${dimensionId}/scopes`, { dimensionId, ...data }),
+  updateScope: (scopeId: number, data: Record<string, unknown>) =>
+    http.put(`/DataDimensions/scopes/${scopeId}`, data),
+  removeScope: (scopeId: number) => http.delete(`/DataDimensions/scopes/${scopeId}`)
 }

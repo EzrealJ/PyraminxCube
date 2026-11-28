@@ -45,6 +45,12 @@ const router = createRouter({
           meta: { title: '角色授权' }
         },
         {
+          path: 'system/dimensions',
+          name: 'Dimensions',
+          component: () => import('@/views/system/dimensions/index.vue'),
+          meta: { title: '数据维度' }
+        },
+        {
           path: 'system/audit-logs',
           name: 'AuditLogs',
           component: () => import('@/views/system/auditlogs/index.vue'),

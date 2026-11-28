@@ -72,7 +72,7 @@
               <a-table :columns="scopeColumns" :data-source="scopeRows" row-key="dimensionId" size="small" :pagination="false">
                 <template #bodyCell="{ column, record }">
                   <template v-if="column.key === 'flag'">
-                    <a-radio-group v-model:value="record.flag" size="small">
+                    <a-radio-group v-model:value="record.flag" size="small" @change="onScopeFlagChange(record)">
                       <a-radio-button value="ALL">全部</a-radio-button>
                       <a-radio-button value="SELF">仅自己</a-radio-button>
                       <a-radio-button :value="null">自定义</a-radio-button>
@@ -289,6 +289,19 @@ async function saveScopes() {
     message.success('数据范围已保存')
   } finally {
     saving.value = false
+  }
+}
+
+/** 切到"自定义"时懒加载该维度的范围值候选 */
+async function onScopeFlagChange(record: ScopeRow) {
+  if (record.flag === null && !record.scopeOptions.length && !record.scopesLoading) {
+    record.scopesLoading = true
+    try {
+      const page = await dimensionApi.scopes(record.dimensionId, { pageIndex: 1, pageSize: 200 })
+      record.scopeOptions = page.items
+    } finally {
+      record.scopesLoading = false
+    }
   }
 }
 
