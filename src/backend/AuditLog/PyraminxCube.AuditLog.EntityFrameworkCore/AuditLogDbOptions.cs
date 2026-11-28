@@ -40,4 +40,9 @@ public class AuditLogDbOptions
     /// 连接字符串
     /// </summary>
     public string ConnectionString { get; set; } = "Data Source=auditlog.db";
+
+    /// <summary>
+    /// MySQL 服务器版本（仅 MySQL 需要；不设则自动探测服务器版本）
+    /// </summary>
+    public string? MySqlVersion { get; set; }
 }

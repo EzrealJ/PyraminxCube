@@ -27,3 +27,6 @@
 - T1/T2 一次性通过：EF Core 全家 10.0.15、JwtBearer / Mvc.Testing / Extensions 10.0.15、Npgsql 10.0.4、MySql.EntityFrameworkCore 10.0.12、Test.Sdk 18.12.0
 - T3：`dotnet test` 29/29 全绿（含 WebApp.Tests 18 条集成测试——本机首次完整跑通，此前本机无 .NET 8 runtime 无法执行）；testbed 冒烟：镜像升级 aspnet:10.0 + net10 产物重发，登录验证通过（admin / Admin@123456），Wiki 站回归正常
 - 未尽事项：docs/RBAC/ 各篇若引用 .NET 8 细节，待 RBAC 块文档基准刷新时一并更新
+- 追记（同日）：MySQL provider 二次切换——Oracle 官方 MySql.EntityFrameworkCore 评价不佳，改用
+  `Microting.EntityFrameworkCore.MySql` 10.0.14（Pomelo 官方 fork 的社区延续版，API 与 Pomelo 完全一致，
+  `MySqlVersion` 配置随之恢复）。全量测试 36/36 通过

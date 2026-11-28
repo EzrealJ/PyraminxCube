@@ -11,4 +11,5 @@
 | 依赖 | 修改 | MySQL provider：Pomelo.EntityFrameworkCore.MySql 8.0.0（无 EF Core 10 配套版）→ Oracle 官方 MySql.EntityFrameworkCore 10.0.12 | RBAC.EntityFrameworkCore |
 | 破坏性变更 | 废弃 | `RbacDbOptions.MySqlVersion` 配置废弃（Oracle 官方 provider 无需版本参数，自动适配服务器版本）；`Rbac:Db:MySqlVersion` 配置节失效 | RBAC.EntityFrameworkCore |
 | 依赖 | 修改 | 测试框架：Microsoft.NET.Test.Sdk 17.11.1 → 18.12.0（net10 兼容） | 测试项目 |
+| 依赖 | 修改 | MySQL provider 二次切换：MySql.EntityFrameworkCore 10.0.12（Oracle 官方）→ `Microting.EntityFrameworkCore.MySql` 10.0.14（Pomelo 官方 fork 的社区延续版，API 与 Pomelo 一致）；`RbacDbOptions.MySqlVersion` 配置恢复（不设则自动探测） | RBAC.EntityFrameworkCore、AuditLog.EntityFrameworkCore |
 | 行为(逻辑) | 无 | 对外 HTTP 契约、数据库结构、种子数据不变；testbed 部署镜像 aspnet:8.0 → aspnet:10.0 | WebApp |
