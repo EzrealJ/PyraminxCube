@@ -83,10 +83,8 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Extensions
                     break;
 
                 case RbacDbType.MySql:
-                    var serverVersion = options.MySqlVersion != null
-                        ? ServerVersion.Parse(options.MySqlVersion)
-                        : ServerVersion.AutoDetect(options.ConnectionString);
-                    builder.UseMySql(options.ConnectionString, serverVersion);
+                    // Oracle 官方 provider：服务器版本自动适配，无需显式版本参数
+                    builder.UseMySQL(options.ConnectionString);
                     break;
 
                 case RbacDbType.SqlServer:
