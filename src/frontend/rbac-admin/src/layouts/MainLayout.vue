@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { featureApi, type FeatureNode } from '@/api'
+import { authApi, type FeatureNode } from '@/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,10 +54,10 @@ const pageTitle = computed(() => (route.meta.title as string) ?? '首页')
 
 onMounted(async () => {
   try {
-    // 拉取用户菜单树（后端已按启用 + 非隐藏过滤，并按权限过滤）
-    const tree = await featureApi.enabledTree()
-    // 仅渲染有前端路由路径的节点（页面/模块），按钮类型不上侧栏
-    menuTree.value = filterMenuTree(tree)
+    // 拉取当前用户的菜单树（/auth/me/permissions 按角色授权过滤，
+    // 含按钮等无路由节点，由 filterMenuTree 过滤后渲染侧栏）
+    const result = await authApi.myPermissions()
+    menuTree.value = filterMenuTree(result.featureTree ?? [])
   } catch {
     // 菜单加载失败不阻塞页面（路由守卫已保证登录态）
   }

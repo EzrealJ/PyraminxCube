@@ -95,7 +95,10 @@ export interface AuditLogDetail extends AuditLogItem {
 export const authApi = {
   login: (data: { username: string; password: string }) =>
     http.post<never, LoginResponse>('/auth/login', data),
-  me: () => http.get<never, { userId: number; userName: string; isSuperAdmin: boolean; roleIds: number[] }>('/auth/me')
+  me: () => http.get<never, { userId: number; userName: string; isSuperAdmin: boolean; roleIds: number[] }>('/auth/me'),
+  /** 当前用户的权限与功能树（按角色授权过滤，供动态菜单使用） */
+  myPermissions: () =>
+    http.get<never, { permissions: unknown[]; featureTree: FeatureNode[] }>('/auth/me/permissions')
 }
 
 export const featureApi = {
