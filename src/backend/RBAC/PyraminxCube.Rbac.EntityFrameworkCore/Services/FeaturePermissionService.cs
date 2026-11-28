@@ -19,10 +19,29 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
 
         #region F-001 功能权限树
 
-        public async Task<List<FeaturePermissionTreeNode>> GetTreeAsync(
+        public Task<List<FeaturePermissionTreeNode>> GetTreeAsync(
             CancellationToken cancellationToken = default)
+            => LoadTreeAsync(enabledOnly: false, cancellationToken);
+
+        public Task<List<FeaturePermissionTreeNode>> GetEnabledTreeAsync(
+            CancellationToken cancellationToken = default)
+            => LoadTreeAsync(enabledOnly: true, cancellationToken);
+
+        /// <summary>
+        /// 加载功能权限树；enabledOnly 时过滤禁用（Status=0）与隐藏（IsHidden=true）节点，供用户菜单树使用
+        /// </summary>
+        private async Task<List<FeaturePermissionTreeNode>> LoadTreeAsync(
+            bool enabledOnly,
+            CancellationToken cancellationToken)
         {
-            var features = await _dbContext.FeaturePermissions
+            var query = _dbContext.FeaturePermissions.AsQueryable();
+
+            if (enabledOnly)
+            {
+                query = query.Where(f => f.Status == 1 && !f.IsHidden);
+            }
+
+            var features = await query
                 .OrderBy(f => f.SortOrder)
                 .ThenBy(f => f.FeatureName)
                 .Select(f => new FeaturePermissionTreeNode
@@ -33,8 +52,10 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                     FeatureType = f.FeatureType,
                     Path = f.Path,
                     Icon = f.Icon,
+                    Component = f.Component,
+                    IsHidden = f.IsHidden,
                     SortOrder = f.SortOrder,
-                    Status = 1 // 默认启用，如果实体有 Status 字段则使用
+                    Status = f.Status
                 })
                 .ToListAsync(cancellationToken);
 
@@ -57,13 +78,6 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
 
             // 构建树形结构
             return BuildTree(features);
-        }
-
-        public async Task<List<FeaturePermissionTreeNode>> GetEnabledTreeAsync(
-            CancellationToken cancellationToken = default)
-        {
-            // 当前实体没有 Status 字段，返回所有
-            return await GetTreeAsync(cancellationToken);
         }
 
         public async Task<List<FeaturePermissionSimpleInfo>> GetAllAsync(
@@ -176,6 +190,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
                 Path = request.Path,
                 Icon = request.Icon,
                 SortOrder = request.SortOrder,
+                Status = request.Status,
+                Component = request.Component,
+                IsHidden = request.IsHidden,
                 Description = request.Description,
                 CreateTime = DateTimeOffset.UtcNow,
                 ModifyTime = DateTimeOffset.UtcNow
@@ -208,6 +225,9 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Services
             feature.Path = request.Path;
             feature.Icon = request.Icon;
             feature.SortOrder = request.SortOrder;
+            feature.Status = request.Status;
+            feature.Component = request.Component;
+            feature.IsHidden = request.IsHidden;
             feature.Description = request.Description;
             feature.ModifyTime = DateTimeOffset.UtcNow;
 

@@ -43,6 +43,21 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Entities
         public int SortOrder { get; set; }
 
         /// <summary>
+        /// 状态：0-禁用，1-启用（禁用不出现在用户菜单树）
+        /// </summary>
+        public int Status { get; set; } = 1;
+
+        /// <summary>
+        /// 前端组件路径（如：system/user/index，页面类型使用）
+        /// </summary>
+        public string? Component { get; set; }
+
+        /// <summary>
+        /// 是否隐藏（有权限但不显示在菜单中，如按钮挂载页）
+        /// </summary>
+        public bool IsHidden { get; set; } = false;
+
+        /// <summary>
         /// 功能描述
         /// </summary>
         public string? Description { get; set; }

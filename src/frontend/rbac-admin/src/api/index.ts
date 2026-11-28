@@ -1,0 +1,137 @@
+import http from './http'
+
+// ─── 类型 ───
+
+export interface LoginResponse {
+  accessToken: string
+  refreshToken: string
+  expiresInSeconds: number
+  userId: number
+  username: string
+  nickname?: string
+  isSuperAdmin: boolean
+  roleIds: number[]
+}
+
+export interface FeatureNode {
+  id: number
+  featureCode: string
+  featureName: string
+  featureType: number // 1 模块 2 页面 3 按钮
+  parentId?: number | null
+  path?: string | null
+  icon?: string | null
+  component?: string | null
+  isHidden: boolean
+  sortOrder: number
+  status: number
+  apiCodes: string[]
+  children: FeatureNode[]
+}
+
+export interface FeaturePayload {
+  featureCode?: string
+  featureName: string
+  featureType: number
+  parentId?: number | null
+  path?: string | null
+  icon?: string | null
+  component?: string | null
+  isHidden?: boolean
+  sortOrder?: number
+  status?: number
+  description?: string | null
+}
+
+export interface UserListItem {
+  id: number
+  username: string
+  email: string
+  status: number
+  isSuperAdmin: boolean
+  nickname?: string
+  roles: { id: number; roleCode: string; roleName: string }[]
+  createdTime: string
+}
+
+export interface UserPage {
+  items: UserListItem[]
+  totalCount: number
+  pageIndex: number
+  pageSize: number
+  totalPages: number
+}
+
+export interface RoleListItem {
+  id: number
+  roleCode: string
+  roleName: string
+  description?: string
+  status: number
+  userCount?: number
+  createdTime: string
+}
+
+export interface AuditLogItem {
+  id: number
+  userId: number
+  username: string
+  module: string
+  action: string
+  targetType: string
+  targetId: number
+  targetName?: string
+  ipAddress?: string
+  createTime: string
+}
+
+export interface AuditLogDetail extends AuditLogItem {
+  beforeData?: string
+  afterData?: string
+  userAgent?: string
+}
+
+// ─── API ───
+
+export const authApi = {
+  login: (data: { username: string; password: string }) =>
+    http.post<never, LoginResponse>('/auth/login', data),
+  me: () => http.get<never, { userId: number; userName: string; isSuperAdmin: boolean; roleIds: number[] }>('/auth/me')
+}
+
+export const featureApi = {
+  tree: () => http.get<never, FeatureNode[]>('/FeaturePermissions/tree'),
+  enabledTree: () => http.get<never, FeatureNode[]>('/FeaturePermissions/tree/enabled'),
+  create: (data: FeaturePayload) => http.post<never, { id: number }>('/FeaturePermissions', data),
+  update: (id: number, data: FeaturePayload) => http.put(`/FeaturePermissions/${id}`, { id, ...data }),
+  remove: (id: number) => http.delete(`/FeaturePermissions/${id}`),
+  updateSort: (id: number, sortOrder: number, parentId?: number | null) =>
+    http.patch(`/FeaturePermissions/${id}/sort`, { id, sortOrder, parentId })
+}
+
+export const userApi = {
+  list: (params: Record<string, unknown>) => http.get<never, UserPage>('/Users', { params }),
+  create: (data: Record<string, unknown>) => http.post<never, { id: number }>('/Users', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/Users/${id}`, { id, ...data }),
+  remove: (id: number) => http.delete(`/Users/${id}`),
+  toggleStatus: (id: number) => http.patch<never, { isEnabled: boolean }>(`/Users/${id}/status`),
+  resetPassword: (id: number, newPassword: string) =>
+    http.patch(`/Users/${id}/password/reset`, { userId: id, newPassword }),
+  assignRoles: (id: number, roleIds: number[]) =>
+    http.put(`/Users/${id}/roles`, { userId: id, roleIds }),
+  getUserRoles: (id: number) => http.get<never, { roleIds: number[] }>(`/Users/${id}/roles`)
+}
+
+export const roleApi = {
+  list: (params: Record<string, unknown>) => http.get<never, { items: RoleListItem[]; totalCount: number }>('/Roles', { params }),
+  all: () => http.get<never, RoleListItem[]>('/Roles/all'),
+  create: (data: Record<string, unknown>) => http.post<never, { id: number }>('/Roles', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/Roles/${id}`, { id, ...data }),
+  remove: (id: number) => http.delete(`/Roles/${id}`)
+}
+
+export const auditApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<never, { items: AuditLogItem[]; totalCount: number }>('/AuditLogs', { params }),
+  detail: (id: number) => http.get<never, AuditLogDetail>(`/AuditLogs/${id}`)
+}

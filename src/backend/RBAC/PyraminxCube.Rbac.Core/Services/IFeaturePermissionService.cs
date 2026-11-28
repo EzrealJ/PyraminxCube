@@ -218,6 +218,16 @@ namespace PyraminxCube.Rbac.Core.Services
         public int Status { get; set; }
 
         /// <summary>
+        /// 前端组件路径（页面类型使用）
+        /// </summary>
+        public string? Component { get; set; }
+
+        /// <summary>
+        /// 是否隐藏（有权限但不显示在菜单中）
+        /// </summary>
+        public bool IsHidden { get; set; }
+
+        /// <summary>
         /// ���联的API编码列表（仅按钮类型有值）
         /// </summary>
         public List<string> ApiCodes { get; set; } = [];
@@ -315,6 +325,16 @@ namespace PyraminxCube.Rbac.Core.Services
         public int Status { get; set; } = 1;
 
         /// <summary>
+        /// 前端组件路径（页面类型使用）
+        /// </summary>
+        public string? Component { get; set; }
+
+        /// <summary>
+        /// 是否隐藏（有权限但不显示在菜单中）
+        /// </summary>
+        public bool IsHidden { get; set; }
+
+        /// <summary>
         /// 描述
         /// </summary>
         public string? Description { get; set; }
@@ -354,6 +374,16 @@ namespace PyraminxCube.Rbac.Core.Services
         /// 状态：0-禁用，1-启用
         /// </summary>
         public int Status { get; set; }
+
+        /// <summary>
+        /// 前端组件路径（页面类型使用）
+        /// </summary>
+        public string? Component { get; set; }
+
+        /// <summary>
+        /// 是否隐藏（有权限但不显示在菜单中）
+        /// </summary>
+        public bool IsHidden { get; set; }
 
         /// <summary>
         /// 描述
