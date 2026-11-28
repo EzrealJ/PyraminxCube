@@ -39,6 +39,12 @@ const router = createRouter({
           meta: { title: '角色管理' }
         },
         {
+          path: 'system/role-perms',
+          name: 'RolePerms',
+          component: () => import('@/views/system/role-perms/index.vue'),
+          meta: { title: '角色授权' }
+        },
+        {
           path: 'system/audit-logs',
           name: 'AuditLogs',
           component: () => import('@/views/system/auditlogs/index.vue'),

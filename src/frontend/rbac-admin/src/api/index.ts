@@ -129,8 +129,68 @@ export const roleApi = {
   remove: (id: number) => http.delete(`/Roles/${id}`)
 }
 
+// ─── 角色授权 ───
+
+export interface ApiPermissionItem {
+  id: number
+  apiCode: string
+  apiName: string
+  endpoint: string
+  httpMethod: string
+  groupId?: number | null
+}
+
+export interface RoleApiPermissions {
+  apiPermissionIds: number[]
+  apiGroupIds: number[]
+}
+
+export interface DataDimensionItem {
+  id: number
+  dimensionCode: string
+  dimensionName: string
+  description?: string
+}
+
+export interface RoleDataScope {
+  dimensionId: number
+  dimensionCode: string
+  dimensionName: string
+  scopeFlag?: string | null // null-自定义 ALL-全部 SELF-仅自己
+  scopeIds: number[]
+}
+
+export interface DataScopeItem {
+  id: number
+  scopeName: string
+}
+
+export const rolePermApi = {
+  getApiPermissions: (roleId: number) =>
+    http.get<never, RoleApiPermissions>(`/Roles/${roleId}/api-permissions`),
+  assignApiPermissions: (roleId: number, apiPermissionIds: number[]) =>
+    http.put(`/Roles/${roleId}/api-permissions`, { roleId, apiPermissionIds }),
+  getFeaturePermissions: (roleId: number) =>
+    http.get<never, { featurePermissionIds: number[] }>(`/Roles/${roleId}/feature-permissions`),
+  assignFeaturePermissions: (roleId: number, featurePermissionIds: number[]) =>
+    http.put(`/Roles/${roleId}/feature-permissions`, { roleId, featurePermissionIds }),
+  getDataScopes: (roleId: number) =>
+    http.get<never, RoleDataScope[]>(`/Roles/${roleId}/data-scopes`),
+  assignDataScopes: (roleId: number, dataScopeConfigs: { dimensionId: number; scopeFlag?: string | null; scopeIds: number[] }[]) =>
+    http.put(`/Roles/${roleId}/data-scopes`, { roleId, dataScopeConfigs })
+}
+
 export const auditApi = {
   list: (params: Record<string, unknown>) =>
     http.get<never, { items: AuditLogItem[]; totalCount: number }>('/AuditLogs', { params }),
   detail: (id: number) => http.get<never, AuditLogDetail>(`/AuditLogs/${id}`)
+}
+
+// ─── 数据维度（数据权限候选）───
+
+export const dimensionApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<never, { items: DataDimensionItem[]; totalCount: number }>('/DataDimensions', { params }),
+  scopes: (dimensionId: number) =>
+    http.get<never, DataScopeItem[]>(`/DataDimensions/${dimensionId}/scopes`)
 }

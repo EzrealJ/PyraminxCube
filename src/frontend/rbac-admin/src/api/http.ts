@@ -24,7 +24,33 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-// 响应拦截：统一解包 + 401 处理
+/** 用 refresh_token 换新 token；失败返回 null（单飞，避免并发刷新） */
+let refreshing: Promise<string | null> | null = null
+function refreshTokenOnce(): Promise<string | null> {
+  refreshing ??= (async () => {
+    try {
+      // 裸 axios：不带 Authorization，也不走本实例拦截器
+      const r = await axios.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
+        '/api/auth/refresh',
+        { refreshToken: localStorage.getItem('refresh_token') },
+        { timeout: 10000 }
+      )
+      if (r.data.success) {
+        localStorage.setItem('access_token', r.data.data.accessToken)
+        localStorage.setItem('refresh_token', r.data.data.refreshToken)
+        return r.data.data.accessToken
+      }
+    } catch {
+      // 续期失败走踢出逻辑
+    }
+    return null
+  })().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+// 响应拦截：统一解包 + 401 静默续期
 http.interceptors.response.use(
   (response) => {
     const result = response.data as ApiResponse
@@ -37,8 +63,15 @@ http.interceptors.response.use(
     }
     return response.data
   },
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const { response, config } = error
+    if (response?.status === 401 && config && !config._retried) {
+      config._retried = true
+      const newToken = await refreshTokenOnce()
+      if (newToken) {
+        config.headers.Authorization = `Bearer ${newToken}`
+        return http(config)
+      }
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
       if (router.currentRoute.value.path !== '/login') {
@@ -46,7 +79,7 @@ http.interceptors.response.use(
         void router.push('/login')
       }
     } else {
-      const msg = error.response?.data?.message ?? error.message ?? '网络异常'
+      const msg = response?.data?.message ?? error.message ?? '网络异常'
       message.error(msg)
     }
     return Promise.reject(error)
