@@ -14,10 +14,7 @@
       size="middle"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'status'">
-          <a-tag :color="record.status === 1 ? 'green' : 'red'">{{ record.status === 1 ? '启用' : '禁用' }}</a-tag>
-        </template>
-        <template v-else-if="column.key === 'action'">
+        <template v-if="column.key === 'action'">
           <a-space>
             <a @click="openEdit(record)">编辑</a>
             <a-popconfirm title="确认删除该角色？" @confirm="onDelete(record.id)">
@@ -64,7 +61,6 @@ const columns = [
   { title: '角色编码', dataIndex: 'roleCode', key: 'roleCode' },
   { title: '角色名称', dataIndex: 'roleName', key: 'roleName' },
   { title: '描述', dataIndex: 'description', key: 'description' },
-  { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createdTime', key: 'createdTime', width: 170 },
   { title: '操作', key: 'action', width: 140 }
 ]

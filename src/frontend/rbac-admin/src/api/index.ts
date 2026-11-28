@@ -67,7 +67,6 @@ export interface RoleListItem {
   roleCode: string
   roleName: string
   description?: string
-  status: number
   userCount?: number
   createdTime: string
 }
