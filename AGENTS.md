@@ -30,6 +30,7 @@
 | RBAC（Core/EFCore/AspNetCore） | `RBAC/` | 三层权限 + 多租户 + 软删除 + 种子数据 |
 | AuditLog（Core/EFCore） | `AuditLog/` | 操作审计：独立库、追加写入、多租户隔离，写失败不阻断业务；宿主 /api/auditlogs 查询 |
 | Ideas（Core/EFCore） | `Ideas/` | 点子库：标题/内容/标签/状态流转，独立库、软删除、多租户；宿主 /api/Ideas |
+| Scheduling | `Scheduling/` | 轻量定时任务：`AddScheduledJob<T>()` 注册 IScheduledJob，Interval 驱动，Redis 分布式锁防多实例重复执行 |
 | 管理端前端（rbac-admin） | `../../frontend/rbac-admin/`（仓库级） | Vue3 + Ant Design Vue：JWT 登录、动态菜单（tree/enabled）、用户/角色/菜单/审计日志管理页 |
 | Web（Abstractions/AspNetCore） | `Web/` | 统一响应/分页契约、JWT 认证闭环（AddWebJwtAuthentication）、全局异常中间件、claims 契约常量 |
 | WebApp（示例宿主 + Tests） | `Applications/` | 组合示例；集成测试即组合验收标准 |

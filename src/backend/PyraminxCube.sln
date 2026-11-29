@@ -65,6 +65,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Ideas.EntityFr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Ideas.EntityFrameworkCore.Tests", "Ideas\PyraminxCube.Ideas.EntityFrameworkCore.Tests\PyraminxCube.Ideas.EntityFrameworkCore.Tests.csproj", "{95BA3A31-2B25-45B1-B169-192E57AF7F43}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scheduling", "Scheduling", "{E3D57140-7D09-C4AB-8032-BDA2F5B734C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Scheduling", "Scheduling\PyraminxCube.Scheduling\PyraminxCube.Scheduling.csproj", "{081FA400-7C1C-457A-9019-8B2F016498A3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PyraminxCube.Scheduling.Tests", "Scheduling\PyraminxCube.Scheduling.Tests\PyraminxCube.Scheduling.Tests.csproj", "{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -327,6 +333,30 @@ Global
 		{95BA3A31-2B25-45B1-B169-192E57AF7F43}.Release|x64.Build.0 = Release|Any CPU
 		{95BA3A31-2B25-45B1-B169-192E57AF7F43}.Release|x86.ActiveCfg = Release|Any CPU
 		{95BA3A31-2B25-45B1-B169-192E57AF7F43}.Release|x86.Build.0 = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|x64.Build.0 = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Debug|x86.Build.0 = Debug|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|x64.ActiveCfg = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|x64.Build.0 = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|x86.ActiveCfg = Release|Any CPU
+		{081FA400-7C1C-457A-9019-8B2F016498A3}.Release|x86.Build.0 = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|x64.Build.0 = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Debug|x86.Build.0 = Debug|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|x64.ActiveCfg = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|x64.Build.0 = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|x86.ActiveCfg = Release|Any CPU
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -353,6 +383,8 @@ Global
 		{1DB54051-74BE-46A4-A6F1-9D52661B0D5B} = {E8C7DC91-B1FC-3543-30A8-CCE92E8A0E3D}
 		{78EB5661-F110-4AAC-869B-651E9E6CD102} = {E8C7DC91-B1FC-3543-30A8-CCE92E8A0E3D}
 		{95BA3A31-2B25-45B1-B169-192E57AF7F43} = {E8C7DC91-B1FC-3543-30A8-CCE92E8A0E3D}
+		{081FA400-7C1C-457A-9019-8B2F016498A3} = {E3D57140-7D09-C4AB-8032-BDA2F5B734C7}
+		{7A1FCE98-27C1-4EB1-A213-F3DAAA44E681} = {E3D57140-7D09-C4AB-8032-BDA2F5B734C7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7317EC1A-795D-48E3-A83D-7B21F8672660}

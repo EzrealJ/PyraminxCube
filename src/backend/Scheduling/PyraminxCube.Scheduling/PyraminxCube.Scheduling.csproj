@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>轻量定时任务基础设施：IScheduledJob 契约、后台调度器与注册扩展，支持分布式锁防多实例重复执行（积木块：Scheduling）</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Common\PyraminxCube.Utils\PyraminxCube.Utils.csproj" />
+    </ItemGroup>
+
+</Project>

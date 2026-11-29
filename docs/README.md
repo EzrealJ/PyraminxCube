@@ -19,6 +19,7 @@
 | Web 公共能力 | `PyraminxCube.Web.Abstractions` / `.AspNetCore` | 待补 | 统一响应/分页契约、JWT 认证闭环（`AddWebJwtAuthentication`）、全局异常中间件；JWT claims 契约的单一事实来源 |
 | 审计日志 | `PyraminxCube.AuditLog.Core` / `.EntityFrameworkCore` | 待补 | 操作审计独立积木：`operation_logs` 追加写入、多租户隔离、SQLite/MySQL/SqlServer/PostgreSQL 可切换 |
 | 点子库 | `PyraminxCube.Ideas.Core` / `.EntityFrameworkCore` | 待补 | 个人点子记录与检索：标签/状态流转、软删除、多租户隔离 |
+| 定时任务 | `PyraminxCube.Scheduling` | 待补 | `IScheduledJob` + 后台调度器：Interval 驱动、任务异常隔离、分布式锁防多实例重复执行 |
 
 ### 业务积木
 
@@ -90,6 +91,7 @@ builder.Services.AddRbacAspNetCore();
 | Web | 待补 | 未建档（2026-11-28 抽块新增，见 [work/20261128-Web公共能力抽块/](./work/20261128-Web公共能力抽块/)） |
 | AuditLog | 待补 | 未建档（2026-11-28 新增，见 [work/20261128-审计日志积木/](./work/20261128-审计日志积木/)） |
 | Ideas | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-点子库模块/](./work/20261129-点子库模块/)） |
+| Scheduling | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-定时任务积木/](./work/20261129-定时任务积木/)） |
 
 任务完结时（流程见 [workflow/deliverables.md](./workflow/deliverables.md) §完结回流）：若 changes 含形态类变更（新增能力 / 接口形态变化），更新对应块文档并**刷新基准 commit**；未回流的 changes 行即为该块的"文档欠账"。
 
