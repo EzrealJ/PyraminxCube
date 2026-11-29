@@ -44,3 +44,16 @@ userinfo 回显；AGENTS.md / docs/README.md 登记。
 | 流程声明 | 无 `Enable*Flow()`；`Allow*Flow()` + 客户端 GrantTypes 权限共同驱动 |
 | ASP.NET Core 扩展命名空间 | `Microsoft.AspNetCore`（非 OpenIddict.Server.AspNetCore） |
 | http 豁免 | `UseAspNetCore().DisableTransportSecurityRequirement()`（生产禁止） |
+
+## 实施结果补记（2026-11-29）
+
+- T1-T3：`PyraminxCube.Oidc` 积木 + 宿主交互端点全部落地；集成测试 4/4 + 全量 57/57 绿
+- **自给自足闭环实测**：管理端作为 RP 吃自己的 OP——前端登录页"使用 PyraminxCube 账号登录"按钮已点亮
+  （K8s 启用 `Authentication__Oidc__*`，OP 种子注册 `pyraminx-admin` 公开客户端）。
+  端到端：challenge → OP authorize → 无会话 302 前端登录页 → 密码登录 → `/api/oidc/session` 会话桥 →
+  authorize 发码 → RP 回调兑换 → access/refresh/id_token 全套 → userinfo 回显 sub=1 name=admin → refresh 续期 ✓
+- 过程中修复：① `IsAuthorizationCodeFlow`（authorize 的 response_type 判断）误用于 token 端点，
+  应为 `IsAuthorizationCodeGrantType`（致 ID2024 invalid_grant）；② 服务器漏 `RegisterScopes`（致 invalid_scope）；
+  ③ 会话桥 name claim 映射（内部 JWT 的 username claim）
+- 未尽事项：生产持久化证书（当前临时密钥，重启令牌失效）；Transport 豁免生产收紧（走 TLS + ForwardedHeaders）；
+  consent 同意页（自用跳过）；管理端改走标准 OIDC 客户端（当前内部 JWT 与 OIDC 并存）
