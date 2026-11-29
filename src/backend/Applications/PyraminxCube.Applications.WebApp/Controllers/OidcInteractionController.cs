@@ -67,7 +67,7 @@ public class OidcInteractionController(
         var request = HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException("OIDC 令牌请求缺失");
 
-        if (request.IsAuthorizationCodeFlow() || request.IsRefreshTokenGrantType())
+        if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())
         {
             // 授权码 / 刷新令牌：主体来自 OpenIddict 验证过的发放记录
             var authentication = await HttpContext.AuthenticateAsync(
@@ -134,7 +134,9 @@ public class OidcInteractionController(
             roleType: Claims.Role);
         identity.AddClaim(Claims.Subject,
             User.FindFirst("sub")?.Value ?? User.FindFirst("user_id")?.Value ?? string.Empty);
-        identity.AddClaim(Claims.Name, User.Identity?.Name ?? string.Empty);
+        // 内部 JWT 的用户名 claim 名为 username
+        identity.AddClaim(Claims.Name,
+            User.FindFirst("username")?.Value ?? User.Identity?.Name ?? string.Empty);
         var email = User.FindFirst("email")?.Value;
         if (!string.IsNullOrEmpty(email))
         {

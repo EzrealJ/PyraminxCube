@@ -43,6 +43,14 @@ public static class OidcServiceCollectionExtensions
                     .SetTokenEndpointUris("connect/token")
                     .SetUserInfoEndpointUris("connect/userinfo");
 
+                // openid 为协议默认;其余 scope 必须显式注册,否则客户端请求即 invalid_scope
+                server.RegisterScopes(
+                    OpenIddictConstants.Scopes.OpenId,
+                    OpenIddictConstants.Scopes.Profile,
+                    OpenIddictConstants.Scopes.Email,
+                    OpenIddictConstants.Scopes.Roles,
+                    OpenIddictConstants.Scopes.OfflineAccess);
+
                 // OpenIddict 7:flow 由 Allow*Flow 声明;公开客户端的授权码流强制 PKCE
                 server.AllowAuthorizationCodeFlow()
                       .AllowRefreshTokenFlow()
@@ -146,34 +154,62 @@ public static class OidcSeederExtensions
     }
 
     /// <summary>
-    /// 幂等注册公开 SPA 客户端（授权码 + PKCE）
+    /// 幂等注册公开 SPA 客户端（授权码 + PKCE + 指定 scope）；已存在时合并缺失的权限与回调
     /// </summary>
     public static async Task EnsurePublicSpaClientAsync(
-        this IServiceProvider provider, string clientId, string displayName, params string[] redirectUris)
+        this IServiceProvider provider, string clientId, string displayName,
+        string[] scopes, params string[] redirectUris)
     {
         var manager = provider.GetRequiredService<IOpenIddictApplicationManager>();
-        if (await manager.FindByClientIdAsync(clientId) is null)
+
+        // 期望的权限与回调集合
+        var expectedPermissions = new List<string>
+        {
+            OpenIddictConstants.Permissions.Endpoints.Authorization,
+            OpenIddictConstants.Permissions.Endpoints.Token,
+            OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
+            OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
+            OpenIddictConstants.Permissions.ResponseTypes.Code
+        };
+        expectedPermissions.AddRange(scopes.Select(scope => OpenIddictConstants.Permissions.Prefixes.Scope + scope));
+        var expectedRedirectUris = redirectUris.Select(uri => new Uri(uri)).ToList();
+
+        var existing = await manager.FindByClientIdAsync(clientId);
+        if (existing is null)
         {
             var descriptor = new OpenIddictApplicationDescriptor
             {
                 ClientId = clientId,
                 DisplayName = displayName,
-                ClientType = OpenIddictConstants.ClientTypes.Public,
-                Permissions =
-                {
-                    OpenIddictConstants.Permissions.Endpoints.Authorization,
-                    OpenIddictConstants.Permissions.Endpoints.Token,
-                    OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-                    OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-                    OpenIddictConstants.Permissions.ResponseTypes.Code
-                }
+                ClientType = OpenIddictConstants.ClientTypes.Public
             };
-            foreach (var uri in redirectUris)
-            {
-                descriptor.RedirectUris.Add(new Uri(uri));
-            }
-
+            MergeInto(descriptor, expectedPermissions, expectedRedirectUris);
             await manager.CreateAsync(descriptor);
+            return;
+        }
+
+        // 已存在:合并缺失的权限与回调(不删除既有配置)
+        var updateDescriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(updateDescriptor, existing);
+        MergeInto(updateDescriptor, expectedPermissions, expectedRedirectUris);
+        await manager.UpdateAsync(existing, updateDescriptor);
+    }
+
+    /// <summary>
+    /// 把期望的权限与回调合并进描述符(已存在的保留)
+    /// </summary>
+    private static void MergeInto(
+        OpenIddictApplicationDescriptor descriptor,
+        IEnumerable<string> permissions,
+        IEnumerable<Uri> redirectUris)
+    {
+        foreach (var permission in permissions)
+        {
+            descriptor.Permissions.Add(permission);
+        }
+        foreach (var uri in redirectUris)
+        {
+            descriptor.RedirectUris.Add(uri);
         }
     }
 }

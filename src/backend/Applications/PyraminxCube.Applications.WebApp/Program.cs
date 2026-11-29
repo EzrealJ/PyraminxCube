@@ -98,12 +98,18 @@ builder.Services.AddOidcProvider(
     issuer: oidcIssuer,
     connectionString: builder.Configuration.GetConnectionString("OidcDb") ?? "Data Source=oidc.db",
     isDevelopment: builder.Environment.IsDevelopment(),
-    configureClients: provider => provider
-        .EnsureClientCredentialsClientAsync(
+    configureClients: provider =>
+    {
+        provider.EnsureClientCredentialsClientAsync(
             clientId: "demo-service",
             clientSecret: "demo-service-secret",
-            displayName: "演示服务（机器对机器）")
-        .GetAwaiter().GetResult());
+            displayName: "演示服务（机器对机器）").GetAwaiter().GetResult();
+        provider.EnsurePublicSpaClientAsync(
+            clientId: "pyraminx-admin",
+            displayName: "PyraminxCube 管理端",
+            scopes: ["openid", "profile", "email"],
+            redirectUris: "http://192.168.28.50:30522/api/auth/oidc/callback").GetAwaiter().GetResult();
+    });
 
 // OIDC SPA 联合会话桥的 cookie 方案
 PyraminxCube.Applications.WebApp.Controllers.OidcInteractionController.AddSessionScheme(builder.Services);

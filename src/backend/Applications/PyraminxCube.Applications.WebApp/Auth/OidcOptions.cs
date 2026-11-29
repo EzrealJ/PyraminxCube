@@ -38,7 +38,7 @@ public class OidcOptions
     /// <summary>
     /// 请求的作用域（默认 openid profile email）
     /// </summary>
-    public string Scopes { get; set; } = "openid profile email";
+    public string Scopes { get; set; } = "openid profile email offline_access";
 
     /// <summary>
     /// 注册在 IdP 的回调地址（须与 IdP 客户端配置完全一致）

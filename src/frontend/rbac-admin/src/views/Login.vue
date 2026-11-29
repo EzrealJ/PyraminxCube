@@ -57,6 +57,17 @@ async function onLogin() {
     localStorage.setItem('access_token', result.accessToken)
     localStorage.setItem('refresh_token', result.refreshToken)
     localStorage.setItem('username', result.username)
+
+    // OIDC 联合模式(登录页带 oidc=1):先与本 IdP 建立会话,再跳回 /connect/authorize 完成第三方授权
+    if (route.query.oidc === '1' && route.query.returnUrl) {
+      await fetch('/api/oidc/session', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${result.accessToken}` }
+      })
+      window.location.href = route.query.returnUrl as string
+      return
+    }
+
     message.success('登录成功')
     void router.push((route.query.redirect as string) ?? '/')
   } finally {
