@@ -22,6 +22,7 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore
         #region 角色模块
         public DbSet<RbacRole> Roles => Set<RbacRole>();
         public DbSet<RbacUserRole> UserRoles => Set<RbacUserRole>();
+        public DbSet<RbacUserExternalIdentity> UserExternalIdentities => Set<RbacUserExternalIdentity>();
         #endregion
 
         #region API权限模块

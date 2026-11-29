@@ -98,7 +98,9 @@ export const authApi = {
   me: () => http.get<never, { userId: number; userName: string; isSuperAdmin: boolean; roleIds: number[] }>('/auth/me'),
   /** 当前用户的权限与功能树（按角色授权过滤，供动态菜单使用） */
   myPermissions: () =>
-    http.get<never, { permissions: unknown[]; featureTree: FeatureNode[] }>('/auth/me/permissions')
+    http.get<never, { permissions: unknown[]; featureTree: FeatureNode[] }>('/auth/me/permissions'),
+  /** OIDC 外部登录可用性（404 = 未启用） */
+  oidcStatus: () => http.get<never, { enabled: boolean; displayName: string; provider: string }>('/auth/oidc/status')
 }
 
 export const featureApi = {

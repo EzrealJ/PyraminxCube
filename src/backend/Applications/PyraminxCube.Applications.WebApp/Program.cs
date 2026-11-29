@@ -93,6 +93,10 @@ builder.Services.AddScheduledJob<PyraminxCube.Applications.WebApp.SchedulingJobs
 // 配置 JWT 认证闭环（积木块 Web）：选项绑定、签名密钥启动校验、JwtBearer 配置与令牌签发服务
 builder.Services.AddWebJwtAuthentication(builder.Configuration, builder.Environment);
 
+// OIDC 依赖方选项（外部登录；Enabled=false 时端点 404）
+builder.Services.Configure<PyraminxCube.Applications.WebApp.Auth.OidcOptions>(
+    builder.Configuration.GetSection("Authentication:Oidc"));
+
 var app = builder.Build();
 
 // 全局异常处理（积木块 Web）

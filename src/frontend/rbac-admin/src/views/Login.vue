@@ -12,12 +12,19 @@
           登录
         </a-button>
       </a-form>
+
+      <template v-if="oidc">
+        <a-divider plain>或</a-divider>
+        <a-button size="large" block @click="startOidc">
+          使用 {{ oidc.displayName }} 登录
+        </a-button>
+      </template>
     </a-card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { authApi } from '@/api'
@@ -27,6 +34,21 @@ const router = useRouter()
 
 const form = reactive({ username: '', password: '' })
 const loading = ref(false)
+const oidc = ref<{ displayName: string } | null>(null)
+
+onMounted(async () => {
+  try {
+    // 未启用时后端 404，静默隐藏按钮
+    oidc.value = await authApi.oidcStatus()
+  } catch {
+    oidc.value = null
+  }
+})
+
+function startOidc() {
+  const redirect = (route.query.redirect as string) ?? '/'
+  window.location.href = `/api/auth/oidc/challenge?redirect=${encodeURIComponent(redirect)}`
+}
 
 async function onLogin() {
   loading.value = true

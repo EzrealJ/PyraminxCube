@@ -59,6 +59,7 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Extensions
 
             // 业务管理服务（用于 CRUD 操作）
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IExternalIdentityService, ExternalIdentityService>();
             services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IApiPermissionService, ApiPermissionService>();
             services.AddScoped<IFeaturePermissionService, FeaturePermissionService>();

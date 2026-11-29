@@ -10,6 +10,12 @@ const router = createRouter({
       meta: { public: true }
     },
     {
+      path: '/oidc/callback',
+      name: 'OidcCallback',
+      component: () => import('@/views/OidcCallback.vue'),
+      meta: { public: true }
+    },
+    {
       path: '/',
       component: () => import('@/layouts/MainLayout.vue'),
       redirect: '/dashboard',
