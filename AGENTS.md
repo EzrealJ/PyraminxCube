@@ -32,6 +32,7 @@
 | Ideas（Core/EFCore） | `Ideas/` | 点子库：标题/内容/标签/状态流转，独立库、软删除、多租户；宿主 /api/Ideas |
 | Scheduling | `Scheduling/` | 轻量定时任务：`AddScheduledJob<T>()` 注册 IScheduledJob，Interval 驱动，Redis 分布式锁防多实例重复执行 |
 | Todos（Core/EFCore） | `Todos/` | 待办中心：优先级/到期时间/状态流转，独立库、软删除、多租户；宿主 /api/Todos + 逾期扫描任务 |
+| Oidc | `Oidc/` | OIDC 提供方（OpenIddict）：PyraminxCube 作为 IdP，授权码+PKCE / client_credentials / userinfo，供其他应用接入登录 |
 | 管理端前端（rbac-admin） | `../../frontend/rbac-admin/`（仓库级） | Vue3 + Ant Design Vue：JWT 登录、动态菜单（tree/enabled）、用户/角色/菜单/审计日志管理页 |
 | Web（Abstractions/AspNetCore） | `Web/` | 统一响应/分页契约、JWT 认证闭环（AddWebJwtAuthentication）、全局异常中间件、claims 契约常量 |
 | WebApp（示例宿主 + Tests） | `Applications/` | 组合示例；集成测试即组合验收标准 |

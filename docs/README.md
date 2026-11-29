@@ -21,6 +21,7 @@
 | 点子库 | `PyraminxCube.Ideas.Core` / `.EntityFrameworkCore` | 待补 | 个人点子记录与检索：标签/状态流转、软删除、多租户隔离 |
 | 定时任务 | `PyraminxCube.Scheduling` | 待补 | `IScheduledJob` + 后台调度器：Interval 驱动、任务异常隔离、分布式锁防多实例重复执行 |
 | 待办中心 | `PyraminxCube.Todos.Core` / `.EntityFrameworkCore` | 待补 | 个人待办：优先级/到期时间/完成流转、逾期筛选与扫描任务、软删除、多租户隔离 |
+| OIDC 提供方 | `PyraminxCube.Oidc` | 待补 | 基于 OpenIddict：PyraminxCube 作为 IdP，授权码+PKCE / client_credentials / userinfo |
 
 ### 业务积木
 
@@ -94,6 +95,7 @@ builder.Services.AddRbacAspNetCore();
 | Ideas | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-点子库模块/](./work/20261129-点子库模块/)） |
 | Scheduling | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-定时任务积木/](./work/20261129-定时任务积木/)） |
 | Todos | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-待办中心/](./work/20261129-待办中心/)） |
+| Oidc | 待补 | 未建档（2026-11-29 新增，见 [work/20261129-OIDC提供方积木/](./work/20261129-OIDC提供方积木/)） |
 
 任务完结时（流程见 [workflow/deliverables.md](./workflow/deliverables.md) §完结回流）：若 changes 含形态类变更（新增能力 / 接口形态变化），更新对应块文档并**刷新基准 commit**；未回流的 changes 行即为该块的"文档欠账"。
 

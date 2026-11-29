@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>OIDC 提供方积木：基于 OpenIddict 的身份提供能力，支持授权码+PKCE / client_credentials / refresh token / userinfo（积木块：Oidc）</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+        <PackageReference Include="OpenIddict.AspNetCore" />
+        <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Web\PyraminxCube.Web.AspNetCore\PyraminxCube.Web.AspNetCore.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -3,6 +3,7 @@ using PyraminxCube.AuditLog.EntityFrameworkCore;
 using PyraminxCube.AuditLog.EntityFrameworkCore.Extensions;
 using PyraminxCube.Ideas.EntityFrameworkCore;
 using PyraminxCube.Ideas.EntityFrameworkCore.Extensions;
+using PyraminxCube.Oidc;
 using PyraminxCube.Rbac.AspNetCore.Extensions;
 using PyraminxCube.Rbac.EntityFrameworkCore;
 using PyraminxCube.Rbac.EntityFrameworkCore.Extensions;
@@ -90,6 +91,23 @@ builder.Services.AddScheduledJob<PyraminxCube.Applications.WebApp.SchedulingJobs
     options.UseDistributedLock = false; // 单实例部署；扩展多实例时开启（需注册 Redis 锁）
 });
 
+// OIDC 提供方：PyraminxCube 作为 IdP（授权码+PKCE / client_credentials / userinfo）
+// issuer 必须是外部可访问地址（K8s 用环境变量 Oidc__Issuer 覆盖）
+var oidcIssuer = builder.Configuration["Oidc:Issuer"] ?? "http://localhost:5022";
+builder.Services.AddOidcProvider(
+    issuer: oidcIssuer,
+    connectionString: builder.Configuration.GetConnectionString("OidcDb") ?? "Data Source=oidc.db",
+    isDevelopment: builder.Environment.IsDevelopment(),
+    configureClients: provider => provider
+        .EnsureClientCredentialsClientAsync(
+            clientId: "demo-service",
+            clientSecret: "demo-service-secret",
+            displayName: "演示服务（机器对机器）")
+        .GetAwaiter().GetResult());
+
+// OIDC SPA 联合会话桥的 cookie 方案
+PyraminxCube.Applications.WebApp.Controllers.OidcInteractionController.AddSessionScheme(builder.Services);
+
 // 配置 JWT 认证闭环（积木块 Web）：选项绑定、签名密钥启动校验、JwtBearer 配置与令牌签发服务
 builder.Services.AddWebJwtAuthentication(builder.Configuration, builder.Environment);
 
@@ -135,6 +153,9 @@ using (var scope = app.Services.CreateScope())
 
     var todosContext = scope.ServiceProvider.GetRequiredService<TodosDbContext>();
     await todosContext.Database.EnsureCreatedAsync();
+
+    var oidcContext = scope.ServiceProvider.GetRequiredService<OidcDbContext>();
+    await oidcContext.Database.EnsureCreatedAsync();
 
     if (enableSeeding)
     {
