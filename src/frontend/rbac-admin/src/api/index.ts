@@ -216,6 +216,30 @@ export const ideaApi = {
   remove: (id: number) => http.delete(`/Ideas/${id}`)
 }
 
+// ─── 待办中心 ───
+
+export interface TodoItem {
+  id: number
+  title: string
+  description?: string
+  status: number // 0 待办 1 进行中 2 已完成 3 已取消
+  priority: number // 0 低 1 中 2 高
+  dueAt?: string
+  isOverdue: boolean
+  completedAt?: string
+  createTime: string
+}
+
+export const todoApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<never, { items: TodoItem[]; totalCount: number }>('/Todos', { params }),
+  create: (data: Record<string, unknown>) => http.post<never, { id: number }>('/Todos', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/Todos/${id}`, { id, ...data }),
+  complete: (id: number) => http.post(`/Todos/${id}/complete`),
+  reopen: (id: number) => http.post(`/Todos/${id}/reopen`),
+  remove: (id: number) => http.delete(`/Todos/${id}`)
+}
+
 // ─── 数据维度（数据权限候选）───
 
 export const dimensionApi = {

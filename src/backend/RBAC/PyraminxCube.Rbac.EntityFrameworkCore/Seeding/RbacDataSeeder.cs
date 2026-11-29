@@ -64,7 +64,14 @@ namespace PyraminxCube.Rbac.EntityFrameworkCore.Seeding
             ("rbac:ideas:detail", "查看点子详情", "/api/Ideas/{id}", "GET"),
             ("rbac:ideas:create", "创建点子", "/api/Ideas", "POST"),
             ("rbac:ideas:update", "更新点子", "/api/Ideas/{id}", "PUT"),
-            ("rbac:ideas:delete", "删除点子", "/api/Ideas/{id}", "DELETE")
+            ("rbac:ideas:delete", "删除点子", "/api/Ideas/{id}", "DELETE"),
+            ("rbac:todos:list", "查询待办", "/api/Todos", "GET"),
+            ("rbac:todos:detail", "查看待办详情", "/api/Todos/{id}", "GET"),
+            ("rbac:todos:create", "创建待办", "/api/Todos", "POST"),
+            ("rbac:todos:update", "更新待办", "/api/Todos/{id}", "PUT"),
+            ("rbac:todos:complete", "完成待办", "/api/Todos/{id}/complete", "POST"),
+            ("rbac:todos:reopen", "重开待办", "/api/Todos/{id}/reopen", "POST"),
+            ("rbac:todos:delete", "删除待办", "/api/Todos/{id}", "DELETE")
         ];
 
         /// <summary>

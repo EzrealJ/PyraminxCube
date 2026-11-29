@@ -27,6 +27,12 @@ const router = createRouter({
           meta: { title: '点子库' }
         },
         {
+          path: 'todos',
+          name: 'Todos',
+          component: () => import('@/views/todos/index.vue'),
+          meta: { title: '待办中心' }
+        },
+        {
           path: 'system/features',
           name: 'Features',
           component: () => import('@/views/system/features/index.vue'),

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>待办中心契约：待办服务接口与模型（积木块：Todos）</Description>
+    </PropertyGroup>
+
+</Project>

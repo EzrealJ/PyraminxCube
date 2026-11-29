@@ -21,6 +21,7 @@ public static class SchedulingServiceCollectionExtensions
         configure?.Invoke(options);
 
         var holder = new ScheduledJobRunnerHolder { Options = options };
+        services.AddSingleton(options);
         services.AddSingleton(holder);
         services.AddSingleton<ScheduledJobRunner>();
         services.AddHostedService(sp => sp.GetRequiredService<ScheduledJobRunner>());

@@ -6,6 +6,9 @@ using PyraminxCube.Ideas.EntityFrameworkCore.Extensions;
 using PyraminxCube.Rbac.AspNetCore.Extensions;
 using PyraminxCube.Rbac.EntityFrameworkCore;
 using PyraminxCube.Rbac.EntityFrameworkCore.Extensions;
+using PyraminxCube.Scheduling;
+using PyraminxCube.Todos.EntityFrameworkCore;
+using PyraminxCube.Todos.EntityFrameworkCore.Extensions;
 using PyraminxCube.Web.AspNetCore.Extensions;
 using PyraminxCube.Web.AspNetCore.Middleware;
 
@@ -71,6 +74,22 @@ builder.Services.AddIdeasEntityFrameworkCore(options =>
         ?? "Data Source=ideas.db";
 });
 
+// 配置待办中心服务（独立 Todos 库）
+builder.Services.AddTodosEntityFrameworkCore(options =>
+{
+    options.DbType = TodosDbType.Sqlite;
+    options.ConnectionString = builder.Configuration.GetConnectionString("TodosDb")
+        ?? "Data Source=todos.db";
+});
+
+// 定时调度：待办逾期扫描（Scheduling 积木；多实例部署时经 Redis 分布式锁防重复）
+builder.Services.AddScheduledJobs();
+builder.Services.AddScheduledJob<PyraminxCube.Applications.WebApp.SchedulingJobs.TodoOverdueScanJob>(options =>
+{
+    options.IntervalSeconds = 300;
+    options.UseDistributedLock = false; // 单实例部署；扩展多实例时开启（需注册 Redis 锁）
+});
+
 // 配置 JWT 认证闭环（积木块 Web）：选项绑定、签名密钥启动校验、JwtBearer 配置与令牌签发服务
 builder.Services.AddWebJwtAuthentication(builder.Configuration, builder.Environment);
 
@@ -109,6 +128,9 @@ using (var scope = app.Services.CreateScope())
 
     var ideasContext = scope.ServiceProvider.GetRequiredService<IdeasDbContext>();
     await ideasContext.Database.EnsureCreatedAsync();
+
+    var todosContext = scope.ServiceProvider.GetRequiredService<TodosDbContext>();
+    await todosContext.Database.EnsureCreatedAsync();
 
     if (enableSeeding)
     {
